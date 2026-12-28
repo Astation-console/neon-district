@@ -465,9 +465,18 @@ function findBone(root, fragment) {
   root.traverse(node => { if (!found && node.isBone && node.name.includes(fragment)) found = node; });
   return found;
 }
+let characterReady = false;
+let worldReady = false;
+function finishBoot() {
+  if (!worldReady || !characterReady) return;
+  const loaded = window.__neonJasonStatus === 'loaded';
+  setLoading(100, loaded ? 'VICE COAST GOTOWE' : 'VICE COAST GOTOWE • TRYB ZAPASOWY');
+  setTimeout(() => ui.loading.classList.add('done'), 350);
+}
 function loadJasonCharacter() {
   const loader = new GLTFLoader();
   const modelUrl = new URL('../assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb', import.meta.url).href;
+  window.__neonJasonStatus = 'loading';
   loader.load(modelUrl, gltf => {
     const model = gltf.scene;
     model.updateMatrixWorld(true);
@@ -476,8 +485,7 @@ function loadJasonCharacter() {
     const height = Math.max(0.01, bounds.max.y - bounds.min.y);
     const scale = 3.15 / height;
 
-    // Normalize around the model's real bounds, then rotate the wrapper.
-    // This prevents an off-center source pivot from shifting the character.
+    // Keep scale/heading on a wrapper so the skin and its skeleton share one transform.
     const characterRoot = new THREE.Group();
     characterRoot.scale.setScalar(scale);
     characterRoot.rotation.y = Math.PI;
@@ -487,12 +495,21 @@ function loadJasonCharacter() {
       node.castShadow = true;
       node.receiveShadow = true;
       node.frustumCulled = true;
+      if (node.material) {
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        for (const mat of materials) {
+          if ('roughness' in mat && mat.roughness < 0.32) mat.roughness = 0.48;
+          if ('metalness' in mat && mat.metalness > 0.72) mat.metalness = 0.5;
+          mat.needsUpdate = true;
+        }
+      }
     });
     characterRoot.add(model);
     player.add(characterRoot);
     fallbackVisual.visible = false;
     riggedCharacter = characterRoot;
 
+    // Names are matched by fragments because the GLB exporter appends numeric suffixes.
     const boneKeys = {
       pelvis: 'Bip01_Pelvis',
       leftClavicle: 'Bip01_L_Clavicle',
@@ -519,21 +536,31 @@ function loadJasonCharacter() {
       }
     }
     const missingBones = Object.keys(boneKeys).filter(key => !riggedBones[key]);
-    console.info('[NEON DISTRICT] Jason loaded:', {
+    window.__neonJasonStatus = 'loaded';
+    window.__neonJasonProgress = 100;
+    console.info('[NEON DISTRICT] Jason rig:', {
+      source: modelUrl,
       height: height.toFixed(2),
       animatedBones: Object.keys(riggedBones),
       missingBones
     });
-    window.__neonJasonStatus = 'loaded';
     if (missingBones.length) console.warn('[NEON DISTRICT] Missing rig bones:', missingBones);
+    characterReady = true;
+    finishBoot();
   }, progress => {
     if (progress.total > 0) {
       window.__neonJasonProgress = Math.round(progress.loaded / progress.total * 100);
+      setLoading(Math.min(98, 88 + window.__neonJasonProgress * 0.1), 'ŁADOWANIE MODELU JASONA...');
+    } else {
+      setLoading(90, 'ŁADOWANIE MODELU JASONA...');
     }
   }, error => {
     window.__neonJasonStatus = 'error';
+    window.__neonJasonError = String(error);
     console.error('[NEON DISTRICT] Jason GLB failed to load:', error);
     fallbackVisual.visible = true;
+    characterReady = true;
+    finishBoot();
   });
 }
 const poseEuler = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -541,8 +568,8 @@ const poseQuaternion = new THREE.Quaternion();
 function updateRiggedAnimation(moving, running, phase) {
   if (!riggedCharacter) return;
   const cycle = Math.sin(phase);
-  const oppositeCycle = Math.sin(phase + Math.PI);
-  const swing = moving ? cycle * (running ? 0.76 : 0.5) : Math.sin(phase * 0.5) * 0.018;
+  const opposite = Math.sin(phase + Math.PI);
+  const swing = moving ? cycle * (running ? 0.48 : 0.32) : Math.sin(phase * 0.5) * 0.008;
   const setBone = (key, x = 0, y = 0, z = 0) => {
     const bone = riggedBones[key];
     const rest = riggedRest[key];
@@ -552,22 +579,24 @@ function updateRiggedAnimation(moving, running, phase) {
     bone.quaternion.copy(rest).multiply(poseQuaternion);
   };
 
-  setBone('leftClavicle', 0, 0, moving ? 0.035 : 0.008);
-  setBone('rightClavicle', 0, 0, moving ? -0.035 : -0.008);
-  setBone('leftUpperArm', swing, 0, 0.035);
-  setBone('rightUpperArm', -swing, 0, -0.035);
-  setBone('leftForearm', moving ? 0.08 + Math.max(0, -cycle) * (running ? 0.48 : 0.3) : 0.035);
-  setBone('rightForearm', moving ? 0.08 + Math.max(0, cycle) * (running ? 0.48 : 0.3) : 0.035);
-  setBone('leftThigh', -swing * 0.88);
-  setBone('rightThigh', swing * 0.88);
-  setBone('leftCalf', moving ? Math.max(0, -cycle) * (running ? 0.72 : 0.48) : 0.012);
-  setBone('rightCalf', moving ? Math.max(0, cycle) * (running ? 0.72 : 0.48) : 0.012);
-  setBone('leftFoot', moving ? Math.max(0, cycle) * 0.18 : 0);
-  setBone('rightFoot', moving ? Math.max(0, oppositeCycle) * 0.18 : 0);
-  setBone('pelvis', 0, moving ? Math.sin(phase * 2) * 0.025 : 0, moving ? Math.sin(phase) * 0.018 : 0);
-  setBone('spine', moving ? Math.sin(phase * 2) * 0.025 : Math.sin(phase) * 0.008);
-  setBone('neck', 0, Math.sin(phase * 0.45) * 0.012, 0);
-  setBone('head', Math.sin(phase * 0.5) * 0.012, Math.sin(phase * 0.35) * 0.018, 0);
+  // In this GLB the upper/lower limb segments extend along local +X.
+  // Y rotates them through the walk plane; Z bends elbows and knees.
+  setBone('leftClavicle', 0, moving ? 0.025 : 0.008, 0.012);
+  setBone('rightClavicle', 0, moving ? -0.025 : -0.008, -0.012);
+  setBone('leftUpperArm', 0, swing, 0.018);
+  setBone('rightUpperArm', 0, -swing, -0.018);
+  setBone('leftForearm', 0, 0, moving ? 0.1 + Math.max(0, -cycle) * (running ? 0.42 : 0.28) : 0.035);
+  setBone('rightForearm', 0, 0, moving ? 0.1 + Math.max(0, cycle) * (running ? 0.42 : 0.28) : 0.035);
+  setBone('leftThigh', 0, -swing * 0.92, 0);
+  setBone('rightThigh', 0, swing * 0.92, 0);
+  setBone('leftCalf', 0, 0, moving ? Math.max(0, -cycle) * (running ? 0.62 : 0.42) : 0.012);
+  setBone('rightCalf', 0, 0, moving ? Math.max(0, cycle) * (running ? 0.62 : 0.42) : 0.012);
+  setBone('leftFoot', 0, 0, moving ? Math.max(0, cycle) * 0.12 : 0);
+  setBone('rightFoot', 0, 0, moving ? Math.max(0, opposite) * 0.12 : 0);
+  setBone('pelvis', 0, moving ? Math.sin(phase * 2) * 0.018 : 0, moving ? Math.sin(phase) * 0.012 : 0);
+  setBone('spine', 0, moving ? Math.sin(phase * 2) * 0.012 : 0, moving ? -0.018 : 0);
+  setBone('neck', 0, Math.sin(phase * 0.45) * 0.008, 0);
+  setBone('head', Math.sin(phase * 0.5) * 0.008, Math.sin(phase * 0.35) * 0.012, 0);
 }
 loadJasonCharacter();
 // Five glowing delivery beacons create a simple free-roam activity
@@ -967,6 +996,7 @@ window.addEventListener('resize', () => {
 window.addEventListener('beforeunload', saveGame);
 
 drawMinimap();
-setLoading(100, 'VICE COAST GOTOWE');
-setTimeout(() => ui.loading.classList.add('done'), 500);
+setLoading(88, 'ŁADOWANIE MODELU JASONA...');
+worldReady = true;
+finishBoot();
 animate();
