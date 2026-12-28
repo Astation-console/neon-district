@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#090b12">
+  <meta name="theme-color" content="#070b11">
   <meta name="description" content="NEON DISTRICT — Vice Coast.">
   <title>NEON DISTRICT — Vice Coast</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -11,123 +11,108 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-  <link rel="stylesheet" href="./styles.css?v=2.0.3">
+  <link rel="stylesheet" href="./styles.css?v=3.0.0">
 </head>
 <body>
   <div id="game-root">
+    <canvas id="world-canvas" aria-label="Świat gry"></canvas>
+
     <div id="loading" class="loading-screen">
       <div class="loading-brand">NEON<span>.</span></div>
       <div class="loading-track"><i id="loading-bar"></i></div>
-      <div id="loading-label">BUDZENIE MIASTA...</div>
+      <div id="loading-label">URUCHAMIANIE VICE COAST...</div>
     </div>
 
-    <main id="main-menu" class="screen menu-screen">
-      <div class="menu-film-grain"></div>
-      <div class="menu-colorwash"></div>
-      <header class="cinema-header">
-        <div class="cinema-brand">NEON DISTRICT<span>™</span><small>VICE COAST • FLORIDA</small></div>
-        <div class="cinema-location"><i></i><span>VICE COAST</span><b>26°07' N — 80°08' W</b></div>
+    <main id="main-menu" class="menu-screen">
+      <div class="menu-shade"></div>
+      <header class="menu-header">
+        <div class="brand">NEON DISTRICT<span>™</span><small>VICE COAST • FLORIDA</small></div>
+        <div class="location"><i></i><span>VICE COAST</span><b>26°07' N — 80°08' W</b></div>
       </header>
 
-      <section class="cinema-menu">
-        <div class="cinema-overline"><span>WELCOME TO</span><i></i><span>THE SUNSHINE STATE</span></div>
+      <section class="menu-content">
+        <div class="eyebrow"><span>WELCOME TO</span><i></i><span>THE SUNSHINE STATE</span></div>
         <h1>VICE<br><em>COAST.</em></h1>
-        <p class="cinema-tagline">Życie wygląda inaczej po zachodzie słońca.</p>
-        <nav class="cinema-nav" aria-label="Menu główne">
-          <button id="new-game" class="cinema-option active"><i>01</i><span>NOWA GRA</span><b>↗</b></button>
-          <button id="continue-game" class="cinema-option"><i>02</i><span>KONTYNUUJ</span><b>↗</b></button>
-          <button id="open-settings" class="cinema-option"><i>03</i><span>USTAWIENIA</span><b>↗</b></button>
+        <p class="tagline">Każda noc ma swoją historię.</p>
+        <nav class="main-actions" aria-label="Menu główne">
+          <button id="new-game" class="menu-button primary" type="button"><span class="button-index">01</span><span class="button-label">NOWA GRA</span><span class="button-arrow">↗</span></button>
+          <button id="continue-game" class="menu-button" type="button"><span class="button-index">02</span><span class="button-label">KONTYNUUJ</span><span class="button-arrow">↗</span></button>
+          <button id="open-settings" class="menu-button" type="button"><span class="button-index">03</span><span class="button-label">USTAWIENIA</span><span class="button-arrow">↗</span></button>
         </nav>
+        <div class="menu-hint"><span class="live-dot"></span> OTWARTY ŚWIAT <i>•</i> TRYB SWOBODNY</div>
       </section>
 
-      <aside class="cinema-side-note">
-        <span class="side-note-line"></span>
-        <b>001 — 305</b>
-        <p>OCEAN DRIVE<br>DOWNTOWN<br>VICE COAST</p>
-        <small>NO RULES. JUST SUNSETS.</small>
-      </aside>
-
-      <footer class="cinema-footer">
-        <span>NEON DISTRICT <i>®</i></span>
-        <span>OPEN WORLD / STORY EXPERIENCE</span>
-        <span>BUILD 2.0 <i>•</i> 2026</span>
-      </footer>
-
-      <div id="settings-panel" class="settings-panel">
-        <button id="close-settings" class="panel-close" aria-label="Zamknij">×</button>
-        <div class="eyebrow">USTAWIENIA GRY</div>
-        <h2>JAK GRAMY?</h2>
-        <label for="quality-select">JAKOŚĆ GRAFIKI</label>
-        <select id="quality-select"><option value="high">WYSOKA</option><option value="balanced" selected>ZBALANSOWANA</option><option value="performance">WYDAJNOŚĆ</option></select>
-        <label class="setting-check"><input id="shadows-toggle" type="checkbox" checked> Cienie</label>
-        <label class="setting-check"><input id="traffic-toggle" type="checkbox" checked> Ruch uliczny</label>
-      </div>
+      <aside class="menu-side-note"><b>001—305</b><span>OCEAN DRIVE</span><span>DOWNTOWN / VICE COAST</span><i>NO RULES. JUST SUNSETS.</i></aside>
+      <footer class="menu-footer"><span>NEON DISTRICT <b>®</b></span><span>OPEN WORLD / STORY EXPERIENCE</span><span>BUILD 3.0</span></footer>
     </main>
 
-    <section id="pause-screen" class="screen pause-screen is-hidden">
-      <div class="pause-card">
-        <div class="eyebrow">VICE COAST / PAUZA</div>
-        <h2>CHWILA<br><em>ODDECHU.</em></h2>
-        <button id="resume-game" class="pause-button primary">WRÓĆ DO GRY <span>↗</span></button>
-        <button id="back-to-title" class="pause-button">MENU GŁÓWNE</button>
-        <div class="pause-foot">POSTĘP ZAPISUJE SIĘ AUTOMATYCZNIE</div>
+    <section id="settings-panel" class="overlay-panel is-hidden" aria-label="Ustawienia">
+      <div class="panel-card">
+        <button id="close-settings" class="panel-close" type="button" aria-label="Wróć">×</button>
+        <div class="eyebrow">PREFERENCJE GRY</div>
+        <h2>USTAWIENIA</h2>
+        <label for="quality-select">JAKOŚĆ GRAFIKI</label>
+        <select id="quality-select">
+          <option value="high">WYSOKA</option>
+          <option value="balanced" selected>ZBALANSOWANA</option>
+          <option value="performance">WYDAJNOŚĆ</option>
+        </select>
+        <label class="setting-check"><input id="shadows-toggle" type="checkbox" checked> Cienie</label>
+        <label class="setting-check"><input id="traffic-toggle" type="checkbox" checked> Ruch uliczny</label>
+        <div class="panel-foot">ZMIANY ZAPISUJĄ SIĘ AUTOMATYCZNIE</div>
       </div>
     </section>
 
-    <div id="hud" class="hud is-hidden">
-      <div class="hud-brand">ND<span> / </span>VICE COAST<small>OPEN WORLD • FREE ROAM</small></div>
+    <section id="pause-screen" class="overlay-panel is-hidden" aria-label="Pauza">
+      <div class="panel-card">
+        <div class="eyebrow">VICE COAST / PAUZA</div>
+        <h2>CHWILA<br><em>ODDECHU.</em></h2>
+        <button id="resume-game" class="menu-button primary" type="button"><span class="button-index">01</span><span class="button-label">WRÓĆ DO GRY</span><span class="button-arrow">↗</span></button>
+        <button id="back-to-title" class="menu-button" type="button"><span class="button-index">02</span><span class="button-label">MENU GŁÓWNE</span><span class="button-arrow">↗</span></button>
+        <div class="panel-foot">POSTĘP ZAPISUJE SIĘ AUTOMATYCZNIE</div>
+      </div>
+    </section>
+
+    <section id="hud" class="hud is-hidden" aria-label="Interfejs gry">
+      <div class="hud-brand">ND<span>/</span>VICE COAST<small>FREE ROAM</small></div>
       <div class="hud-top-right">
-        <div class="hud-clock"><small>LOCAL TIME</small><b id="game-clock">21:34</b></div>
-        <div class="hud-money"><small>PORTFEL</small><b id="money-value">$2,500</b></div>
+        <div><small>LOCAL TIME</small><b id="game-clock">21:34</b></div>
+        <div><small>PORTFEL</small><b id="money-value">$2,500</b></div>
+        <button id="pause-button" class="pause-icon" type="button" aria-label="Pauza">Ⅱ</button>
       </div>
       <div class="hud-bottom-left">
         <div class="health-row"><span>ENERGIA</span><b id="energy-value">100</b></div>
         <div class="health-bar"><i id="energy-fill"></i></div>
         <div class="objective-label">AKTUALNY CEL</div>
-        <div id="objective-text" class="objective-text">Odkryj nocne ulice Vice Coast.</div>
+        <div id="objective-text" class="objective-text">Poznaj nocne ulice Vice Coast.</div>
       </div>
       <div class="hud-bottom-right">
         <canvas id="minimap" width="220" height="220"></canvas>
-        <div class="map-caption"><span class="map-dot"></span> VICE COAST <span id="map-district">DOWNTOWN</span></div>
+        <div class="map-caption"><span class="map-dot"></span> VICE COAST <b id="map-district">DOWNTOWN</b></div>
       </div>
-      <div id="interaction-prompt" class="interaction-prompt">[ E ]  ODBIERZ PRZESYŁKĘ</div>
+      <div id="interaction-prompt" class="interaction-prompt">UŻYJ — ODBIERZ PRZESYŁKĘ</div>
       <div id="toast" class="toast"></div>
-      <div class="crosshair"><i></i><i></i></div>
-    </div>
+    </section>
 
-    <div id="mobile-controls" class="mobile-controls is-hidden">
+    <section id="mobile-controls" class="mobile-controls is-hidden" aria-label="Sterowanie dotykowe">
       <div class="mobile-pad">
         <span></span><button data-key="w" aria-label="Do przodu">▲</button><span></span>
         <button data-key="a" aria-label="W lewo">◀</button><button data-key="s" aria-label="Do tyłu">▼</button><button data-key="d" aria-label="W prawo">▶</button>
       </div>
       <div class="mobile-actions">
-        <button data-key="shift" class="action-run">BIEG</button>
-        <button data-key=" " class="action-jump">SKOK</button>
-        <button id="mobile-interact" class="action-use">UŻYJ</button>
+        <button data-key="shift" class="action-run" type="button">BIEG</button>
+        <button data-key=" " class="action-jump" type="button">SKOK</button>
+        <button id="mobile-interact" class="action-use" type="button">UŻYJ</button>
       </div>
-      <div class="mobile-camera-hint">PRZESUŃ EKRAN, ABY ROZGLĄDAĆ SIĘ</div>
+      <div class="camera-hint">PRZESUŃ PALCEM PO PRAWEJ STRONIE, ABY ROZGLĄDAĆ SIĘ</div>
+    </section>
+
+    <div id="fatal-error" class="fatal-error is-hidden" role="alert">
+      <b>VICE COAST NIE MOŻE WYSTARTOWAĆ</b>
+      <p id="fatal-message">Sprawdź połączenie z internetem i odśwież stronę.</p>
+      <button id="reload-game" type="button">ODŚWIEŻ GRĘ</button>
     </div>
   </div>
-  <div id="menu-recovery" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:flex-start;padding:24px 20px max(34px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(3,8,15,.88),rgba(3,8,15,.35) 78%),linear-gradient(0deg,rgba(3,8,15,.88),transparent 72%);font-family:Arial,sans-serif;pointer-events:auto">
-    <div style="width:min(360px,100%);color:#fff;text-shadow:0 2px 12px #000">
-      <div style="font-size:11px;font-weight:800;letter-spacing:4px;color:#e7bd92;margin-bottom:12px">NEON DISTRICT / VICE COAST</div>
-      <div style="font-size:clamp(58px,16vw,92px);font-weight:900;line-height:.78;letter-spacing:-4px;margin-bottom:20px">VICE<br><span style="color:#e7bd92">COAST.</span></div>
-      <div style="font-size:13px;margin-bottom:20px;color:#e4e8eb">Życie wygląda inaczej po zachodzie słońca.</div>
-      <div style="display:grid;gap:9px">
-        <button type="button" data-recovery-action="new-game" style="height:54px;padding:0 16px;text-align:left;background:#e7bd92;color:#101820;border:2px solid #fff;font-size:14px;font-weight:900;letter-spacing:2px">01　NOWA GRA　↗</button>
-        <button type="button" data-recovery-action="continue-game" style="height:54px;padding:0 16px;text-align:left;background:rgba(5,15,25,.96);color:#fff;border:2px solid #e7bd92;font-size:14px;font-weight:900;letter-spacing:2px">02　KONTYNUUJ　↗</button>
-        <button type="button" data-recovery-action="open-settings" style="height:54px;padding:0 16px;text-align:left;background:rgba(5,15,25,.96);color:#fff;border:2px solid #e7bd92;font-size:14px;font-weight:900;letter-spacing:2px">03　USTAWIENIA　↗</button>
-      </div>
-    </div>
-  </div>
-  <script>
-    document.querySelectorAll('[data-recovery-action]').forEach(function(button){
-      button.addEventListener('click',function(){
-        var target=document.getElementById(button.getAttribute('data-recovery-action'));
-        if(target) target.click();
-      });
-    });
-  </script>
-  <script type="module" src="./src/main.js?v=2.0.3"></script>
+  <script type="module" src="./src/main.js?v=3.0.0"></script>
 </body>
 </html>
