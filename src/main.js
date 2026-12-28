@@ -515,7 +515,7 @@ function updatePlayer(dt) {
   legL.rotation.x = -swing; legR.rotation.x = swing;
   torso.rotation.z = moving ? Math.sin(walkPhase) * 0.025 : Math.sin(walkPhase * 0.5) * 0.007;
   torso.position.y = 1.28 + (moving ? Math.abs(Math.sin(walkPhase * 2)) * 0.035 : Math.sin(walkPhase) * 0.008);
-  if ((keys[' '] || keys.arrowup && keys.shift) && onGround) {
+  if (keys[' '] && onGround) {
     verticalVelocity = 8.2; onGround = false;
   }
   verticalVelocity -= 21 * dt;
@@ -711,16 +711,18 @@ function updateWorld(dt) {
     updatePlayer(dt);
     updateCamera(dt);
     updateParcels(dt);
+  } else if (state === 'menu') {
+    const t = performance.now() * 0.000075;
+    camera.position.set(72 + Math.sin(t) * 40, 35 + Math.sin(t * 0.8) * 5, 76 + Math.cos(t) * 42);
+    camera.lookAt(12, 11, 12);
+  }
+  if (state !== 'paused') {
     for (const car of traffic) {
       car.coord += car.direction * car.speed * dt;
       if (car.coord > 214) car.coord = -214;
       if (car.coord < -214) car.coord = 214;
       positionCar(car);
     }
-  } else if (state === 'menu') {
-    const t = performance.now() * 0.000075;
-    camera.position.set(72 + Math.sin(t) * 40, 35 + Math.sin(t * 0.8) * 5, 76 + Math.cos(t) * 42);
-    camera.lookAt(12, 11, 12);
   }
   // Beacons keep a gentle pulse even when the menu is open.
   for (const parcel of parcels) {
