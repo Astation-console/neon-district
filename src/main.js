@@ -231,8 +231,8 @@ function createBuilding(x, z, w, d, h, index, random) {
 
 const randomWorld = seeded(70228);
 let buildingIndex = 0;
-for (let i = -3; i <= 2; i++) {
-  for (let j = -3; j <= 2; j++) {
+for (let i = -2; i <= 1; i++) {
+  for (let j = -2; j <= 1; j++) {
     const cx = i * roadStep + roadStep / 2;
     const cz = j * roadStep + roadStep / 2;
     if (i === 0 && j === 0) continue; // central green square
@@ -267,8 +267,8 @@ function createLamp(x, z, accent = false) {
   const lampGlow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), mats.warmGlow);
   lampGlow.position.set(0.84, 5.78, 0); group.add(lampGlow);
 }
-for (let line = -180; line <= 180; line += 60) {
-  for (let p = -150; p <= 150; p += 60) {
+for (let line = -120; line <= 120; line += 60) {
+  for (let p = -120; p <= 120; p += 60) {
     createLamp(line + 9.2, p + 11, ((line + p) / 60) % 3 === 0);
     createLamp(p + 11, line - 9.2, ((line - p) / 60) % 3 === 0);
   }
@@ -328,7 +328,7 @@ function createCar(color, index) {
   return { root, index, speed: 8 + (index % 5) * 1.7, axisX: index % 2 === 0, direction: index % 3 === 0 ? -1 : 1, lane: index % 2 ? 3.2 : -3.2, road: (index % 7 - 3) * roadStep, coord: ((index * 47) % 360) - 180 };
 }
 const carColors = [0x9a263d, 0x283e59, 0xb9b9b3, 0x17222f, 0x947348, 0x3e6570, 0x553b5e, 0x9c9b8a, 0x1a4651, 0x6a293c];
-for (let i = 0; i < 12; i++) traffic.push(createCar(carColors[i % carColors.length], i));
+for (let i = 0; i < 8; i++) traffic.push(createCar(carColors[i % carColors.length], i));
 function positionCar(car) {
   const c = car.root;
   if (car.axisX) {
