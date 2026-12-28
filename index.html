@@ -1,8 +1,234 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090713"><title>VICE PROTOTYPE — Vice Coast</title><link rel="stylesheet" href="./styles.css?v=4.0.0"><script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js"}}</script></head>
-<body><div id="game-root"></div>
-<div id="menu" class="screen"><div class="menu-top"><span>VICE COAST</span><span>FLORIDA • 2026</span></div><div class="menu-copy"><div class="eyebrow">AN OPEN WORLD PROTOTYPE</div><h1>VICE<br><i>PROTOTYPE</i></h1><p>Miasto nie śpi. Twoja historia zaczyna się teraz.</p><button id="startBtn" class="primary">ROZPOCZNIJ GRĘ <b>↗</b></button><button id="controlsBtn" class="secondary">STEROWANIE</button></div><div class="menu-bottom"><span>NEW GAME</span><span>VICE COAST STORIES</span><span>v0.1</span></div></div>
-<div id="controlsPanel" class="modal hidden"><div class="modal-card"><button id="closeControls" class="close">×</button><div class="eyebrow">JAK GRAĆ</div><h2>Sterowanie</h2><p><b>W A S D</b> lub strzałki — poruszanie</p><p><b>SHIFT</b> — bieg</p><p><b>Na telefonie</b> — użyj przycisków ekranowych</p><p>Dotrzyj do różowego punktu, aby ukończyć pierwszą misję.</p></div></div>
-<div id="hud"><div class="hud-brand">VICE <span>COAST</span></div><div class="mission-card"><small>AKTUALNA MISJA</small><strong id="mission">PUNKT ZBIÓRKI</strong><span id="status">Dystans: -- m</span></div><button id="pauseBtn" aria-label="Pauza">Ⅱ</button></div>
-<div id="touchControls" class="hidden"><div class="dpad"><button data-key="KeyW" class="up">▲</button><button data-key="KeyA" class="left">◀</button><button data-key="KeyS" class="down">▼</button><button data-key="KeyD" class="right">▶</button></div><button id="runBtn" class="run">BIEG</button></div>
-<div id="pauseScreen" class="screen hidden"><div class="pause-card"><div class="eyebrow">VICE COAST</div><h2>PAUZA</h2><button id="resumeBtn" class="primary">WRÓĆ DO GRY</button><button id="restartBtn" class="secondary">OD NOWA</button><button id="menuBtn" class="secondary">MENU GŁÓWNE</button></div></div><div id="toast" class="toast hidden">MISJA ZALICZONA</div><script type="module" src="./src/main.js?v=4.0.0"></script></body></html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sunset Strip 3D</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0d2e; font-family: system-ui, sans-serif; color: #fff; touch-action: none; }
+    #menu {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: linear-gradient(180deg, rgba(255,110,64,0.35), rgba(20,12,40,0.92)); z-index: 20; text-align: center; padding: 24px;
+    }
+    #menu h1 { margin: 0; font-size: clamp(32px, 7vw, 64px); letter-spacing: 2px; color: #ffd166; text-shadow: 0 4px 24px #ff2a85; }
+    button.primary { padding: 14px 36px; font-size: 18px; font-weight: 800; border: 0; border-radius: 999px; background: linear-gradient(90deg, #ff2a85, #ff9f1c); color: #fff; }
+    #hud { position: fixed; top: 14px; left: 14px; display: none; gap: 10px; background: rgba(15,10,30,0.7); backdrop-filter: blur(8px); padding: 10px 14px; border-radius: 12px; font-weight: 600; }
+    #controls { position: fixed; inset: auto 14px 14px 14px; display: none; justify-content: space-between; pointer-events: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; pointer-events: auto; }
+    .btn { width: 54px; height: 54px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: rgba(20,14,38,0.65); color: #fff; font-size: 18px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="menu">
+    <h1>SUNSET STRIP</h1>
+    <p>Złota godzina, ruch uliczny i sterowanie dotykowe. Dojedź do palmy w dokach.</p>
+    <button class="primary" id="startBtn">GRAJ</button>
+  </div>
+  <div id="hud"><span id="mission">Misja: Spotkanie w porcie</span> · <span id="dist">--</span></div>
+  <div id="controls">
+    <div class="pad">
+      <div></div><button class="btn" data-k="KeyW">▲</button><div></div>
+      <button class="btn" data-k="KeyA">◄</button><button class="btn" data-k="KeyS">▼</button><button class="btn" data-k="KeyD">►</button>
+    </div>
+    <div class="pad">
+      <div></div><div></div><button class="btn" data-k="ShiftLeft">⚡</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.169.0/build/three.module.js';
+
+    const menu = document.getElementById('menu');
+    const hud = document.getElementById('hud');
+    const controls = document.getElementById('controls');
+    const distEl = document.getElementById('dist');
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xf4978e, 0.0055);
+
+    // Niebo z gradientem zachodu słońca
+    const sky = new THREE.Mesh(
+      new THREE.SphereGeometry(260, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          top: { value: new THREE.Color(0x2b2d6e) },
+          mid: { value: new THREE.Color(0xff5e7e) },
+          bot: { value: new THREE.Color(0xffd166) }
+        },
+        vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: `uniform vec3 top, mid, bot; varying vec3 vPos; void main(){
+          float h = clamp(normalize(vPos).y, 0.0, 1.0);
+          vec3 col = mix(bot, mid, smoothstep(0.0, 0.35, h));
+          col = mix(col, top, smoothstep(0.35, 0.9, h));
+          gl_FragColor = vec4(col, 1.0);
+        }`
+      })
+    );
+    scene.add(sky);
+
+    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 400);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffb5a7, 0x3d5a80, 1.35));
+    const sun = new THREE.DirectionalLight(0xffbe55, 2.4);
+    sun.position.set(60, 38, -80);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+
+    // Asfalt + pasy + ocean
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), new THREE.MeshStandardMaterial({ color: 0x2c2f3b, roughness: 0.7 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(600, 260), new THREE.MeshStandardMaterial({ color: 0x00b4d8, roughness: 0.2, metalness: 0.3 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(0, -0.25, -210);
+    scene.add(water);
+
+    // Kolorowe budynki z oknami (canvas texture)
+    function makeBuildingTex(baseHex, winHex) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 128, 256);
+      ctx.fillStyle = winHex;
+      for (let y = 14; y < 245; y += 22) for (let x = 12; x < 116; x += 24) {
+        if (Math.random() > 0.25) ctx.fillRect(x, y, 12, 12);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const palette = [
+      ['#ff7b54', '#fff3b0'], ['#4ea8de', '#e0fbfc'], ['#f72585', '#ffe5ec'],
+      ['#f4a261', '#fefae0'], ['#7209b7', '#f8edeb']
+    ];
+    for (let i = 0; i < 32; i++) {
+      const [bCol, wCol] = palette[i % palette.length];
+      const h = 16 + (i % 5) * 14;
+      const tex = makeBuildingTex(bCol, wCol);
+      tex.repeat.set(1, Math.max(1, Math.floor(h / 16)));
+      const b = new THREE.Mesh(new THREE.BoxGeometry(18, h, 18), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+      const x = ((i % 8) - 3.5) * 36;
+      const z = (Math.floor(i / 8) - 1.5) * 44;
+      if (Math.abs(x) < 16 && z > -140) continue;
+      b.position.set(x, h / 2, z);
+      b.castShadow = true; b.receiveShadow = true;
+      scene.add(b);
+    }
+
+    // Palmy wzdłuż bulwaru
+    for (let i = -5; i <= 5; i++) {
+      const palm = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.45, 7, 6), new THREE.MeshStandardMaterial({ color: 0x8d5b4c }));
+      trunk.position.y = 3.5; palm.add(trunk);
+      for (let a = 0; a < 5; a++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.6, 4), new THREE.MeshStandardMaterial({ color: 0x2ec4b6 }));
+        leaf.position.set(Math.cos(a * 1.25) * 1.3, 7.2, Math.sin(a * 1.25) * 1.3);
+        leaf.rotation.z = Math.cos(a * 1.25) * 1.1;
+        palm.add(leaf);
+      }
+      palm.position.set(i * 14, 0, 12);
+      scene.add(palm);
+    }
+
+    // Gracz
+    const player = new THREE.Mesh(new THREE.CapsuleGeometry(0.6, 1.3, 6, 12), new THREE.MeshStandardMaterial({ color: 0x06d6a0, roughness: 0.35 }));
+    player.position.set(0, 1.25, 22); player.castShadow = true;
+    scene.add(player);
+
+    // Ruch uliczny (AI auta + światła)
+    const traffic = [];
+    const carColors = [0xffbe0b, 0xff006e, 0x3a86ff, 0x8338ec, 0xfb5607];
+    for (let i = 0; i < 10; i++) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 4.6), new THREE.MeshStandardMaterial({ color: carColors[i % carColors.length], metalness: 0.4, roughness: 0.25 }));
+      body.position.y = 0.8; body.castShadow = true; g.add(body);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 2.2), new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.15 }));
+      cabin.position.set(0, 1.6, -0.2); g.add(cabin);
+      const lane = i % 2 === 0 ? -4.5 : 4.5;
+      const dir = i % 2 === 0 ? 1 : -1;
+      g.position.set(lane, 0, -120 + i * 26);
+      g.rotation.y = dir === 1 ? 0 : Math.PI;
+      scene.add(g);
+      traffic.push({ g, dir, speed: 16 + (i % 4) * 3 });
+    }
+
+    // Cel fabularny
+    const goal = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true }));
+    goal.position.set(0, 0.3, -110);
+    scene.add(goal);
+
+    const keys = {};
+    addEventListener('keydown', (e) => keys[e.code] = true);
+    addEventListener('keyup', (e) => keys[e.code] = false);
+    document.querySelectorAll('[data-k]').forEach((btn) => {
+      const k = btn.dataset.k;
+      const down = (e) => { e.preventDefault(); keys[k] = true; };
+      const up = (e) => { e.preventDefault(); keys[k] = false; };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+    });
+
+    let playing = false;
+    document.getElementById('startBtn').onclick = () => {
+      menu.style.display = 'none';
+      hud.style.display = 'flex';
+      controls.style.display = 'flex';
+      playing = true;
+    };
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      for (const c of traffic) {
+        c.g.position.z += c.dir * c.speed * dt;
+        if (c.g.position.z > 130) c.g.position.z = -130;
+        if (c.g.position.z < -130) c.g.position.z = 130;
+      }
+
+      if (playing) {
+        const sp = keys['ShiftLeft'] ? 24 : 12;
+        let mx = 0, mz = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (mx || mz) {
+          const l = Math.hypot(mx, mz);
+          player.position.x = THREE.MathUtils.clamp(player.position.x + (mx / l) * sp * dt, -120, 120);
+          player.position.z = THREE.MathUtils.clamp(player.position.z + (mz / l) * sp * dt, -135, 135);
+          player.rotation.y = Math.atan2(mx, mz);
+        }
+        const d = Math.hypot(goal.position.x - player.position.x, goal.position.z - player.position.z);
+        distEl.textContent = d < 5 ? 'Dotarłeś!' : `${Math.round(d)} m`;
+      }
+
+      camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, player.position.y + 8.5, player.position.z + 15), 0.1);
+      camera.lookAt(player.position.x, player.position.y + 1.4, player.position.z - 4);
+      renderer.render(scene, camera);
+    }
+    loop();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
