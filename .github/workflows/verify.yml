@@ -1,36 +1,28 @@
-name: Verify NEON DISTRICT
+name: Verify Vice Prototype
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check src/main.js
-      - name: Check single menu and required screens
+      - name: Check prototype files and controls
         run: |
           test -s index.html
           test -s styles.css
           test -s src/main.js
-          grep -q 'id="new-game"' index.html
-          grep -q 'id="continue-game"' index.html
-          grep -q 'id="main-menu"' index.html
-          grep -q 'id="pause-screen"' index.html
-          grep -q 'id="settings-panel"' index.html
-          grep -q 'ui.menu.classList.add' src/main.js
-          grep -q 'cameraForPlayer(1/60,true)' src/main.js
-          grep -q 'function resetPlayer()' src/main.js
-          ! grep -q 'menu-recovery' index.html
+          grep -q 'id="startBtn"' index.html
+          grep -q 'id="pauseBtn"' index.html
+          grep -q 'id="touchControls"' index.html
+          grep -q 'function startGame' src/main.js
+          grep -q 'function animate' src/main.js
