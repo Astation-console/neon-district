@@ -323,8 +323,8 @@ function createPalm(x, z, scale = 1) {
   }
   const crown = new THREE.Vector3(Math.sin(1.45) * 0.12 * scale, 5.7 * scale, 0);
   const up = new THREE.Vector3(0, 1, 0);
-  for (let leaf = 0; leaf < 8; leaf++) {
-    const angle = leaf * Math.PI / 4;
+  for (let leaf = 0; leaf < 6; leaf++) {
+    const angle = leaf * Math.PI / 3;
     const direction = new THREE.Vector3(Math.cos(angle) * 3.15, -1.45, Math.sin(angle) * 3.15).multiplyScalar(scale);
     const frond = new THREE.Mesh(
       new THREE.CylinderGeometry(0.012 * scale, 0.105 * scale, direction.length(), 5),
@@ -335,7 +335,7 @@ function createPalm(x, z, scale = 1) {
     frond.castShadow = true;
     palm.add(frond);
     for (const side of [-1, 1]) {
-      for (let leaflet = 1; leaflet <= 3; leaflet++) {
+      for (let leaflet = 1; leaflet <= 2; leaflet++) {
         const t = leaflet / 4;
         const base = crown.clone().addScaledVector(direction, t);
         const lateral = new THREE.Vector3(-Math.sin(angle), 0.1, Math.cos(angle)).multiplyScalar(side * (0.55 + t * 0.55) * scale);
