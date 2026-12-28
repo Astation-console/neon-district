@@ -203,3 +203,32 @@ button{color:inherit}
  .cinema-side-note{bottom:12%}
  .cinema-header{height:75px}
 }
+
+
+/* Mobile layout repair: keep HUD, map and touch controls in separate zones */
+@media (max-width:800px){
+  .hud-brand{top:max(14px,env(safe-area-inset-top));left:15px;max-width:55vw;font-size:15px;line-height:1.05}
+  .hud-brand small{font-size:6px;letter-spacing:1.4px;margin-top:5px}
+  .hud-top-right{top:max(13px,env(safe-area-inset-top));right:13px;gap:10px}
+  .hud-clock b,.hud-money b{font-size:19px}
+  .hud-bottom-left{left:12px;bottom:112px;width:min(54vw,270px);padding:10px 12px;background:linear-gradient(90deg,rgba(4,11,18,.94),rgba(4,11,18,.65));}
+  .hud-bottom-right{right:10px;bottom:112px;width:104px;padding:5px;background:rgba(4,11,18,.88)}
+  .hud-bottom-right canvas{display:block;width:100%;height:auto}
+  .mobile-pad{left:14px;bottom:max(15px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,43px);gap:4px}
+  .mobile-pad button{height:42px}
+  .mobile-actions{right:12px;bottom:max(17px,env(safe-area-inset-bottom));gap:7px}
+  .mobile-actions button{width:53px;height:53px}
+  .mobile-actions .action-jump{width:60px;height:60px}
+  .mobile-actions .action-use{width:47px;height:47px}
+  .mobile-camera-hint{display:none}
+}
+@media (max-width:390px){
+  .hud-bottom-left{width:51vw;bottom:105px}
+  .hud-bottom-right{width:91px;bottom:105px}
+  .mobile-pad{grid-template-columns:repeat(3,39px)}
+  .mobile-pad button{height:39px}
+  .mobile-actions{gap:5px}
+  .mobile-actions button{width:48px;height:48px}
+  .mobile-actions .action-jump{width:55px;height:55px}
+  .mobile-actions .action-use{width:43px;height:43px}
+}
