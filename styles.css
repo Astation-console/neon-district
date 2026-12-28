@@ -232,3 +232,91 @@ button{color:inherit}
   .mobile-actions .action-jump{width:55px;height:55px}
   .mobile-actions .action-use{width:43px;height:43px}
 }
+
+
+/* NEON DISTRICT 1.3 — final mobile safe-area layout */
+@media(max-width:800px){
+  .cinema-header{
+    height:72px;
+    padding: max(14px,env(safe-area-inset-top)) 20px 10px;
+  }
+  .cinema-brand{font-size:22px}
+  .cinema-brand small{font-size:6px;letter-spacing:2.4px;margin-top:7px}
+  .cinema-location{font-size:6px;letter-spacing:1.2px}
+  .cinema-location b{font-size:6px;letter-spacing:.8px}
+  .cinema-menu{
+    left:22px;
+    top:46%;
+    width:calc(100vw - 44px);
+    max-width:390px;
+    transform:translateY(-42%);
+  }
+  .cinema-menu h1{
+    margin-top:17px;
+    font-size:clamp(78px,18.5vw,120px);
+    line-height:.72;
+  }
+  .cinema-tagline{max-width:250px;font-size:10px;line-height:1.55;margin:18px 0 20px}
+  .cinema-nav{width:min(300px,100%)}
+  .cinema-option{min-height:47px;grid-template-columns:29px 1fr 18px}
+  .cinema-option span{font-size:9px;letter-spacing:1.8px}
+  .cinema-side-note{right:18px;bottom:78px;width:92px}
+  .cinema-footer{left:20px;right:20px;height:38px;bottom:env(safe-area-inset-bottom);font-size:5px}
+  .hud-brand{top:max(14px,env(safe-area-inset-top));left:14px;max-width:47vw;font-size:15px}
+  .hud-brand small{font-size:6px;letter-spacing:1.25px}
+  .hud-top-right{top:max(13px,env(safe-area-inset-top));right:12px;gap:9px}
+  .hud-top-right small{font-size:6px;letter-spacing:1.2px}
+  .hud-clock b,.hud-money b{font-size:19px}
+  .hud-bottom-left{
+    left:12px;
+    bottom:max(172px,calc(env(safe-area-inset-bottom) + 155px));
+    width:min(50vw,245px);
+    padding:10px 11px;
+    background:linear-gradient(90deg,rgba(4,11,18,.96),rgba(4,11,18,.74));
+  }
+  .hud-bottom-right{
+    right:10px;
+    bottom:max(172px,calc(env(safe-area-inset-bottom) + 155px));
+    width:clamp(86px,23vw,104px);
+    padding:5px;
+    background:rgba(4,11,18,.92);
+  }
+  .hud-bottom-right canvas{display:block;width:100%;height:auto}
+  .mobile-pad{
+    left:13px;
+    bottom:max(14px,env(safe-area-inset-bottom));
+    grid-template-columns:repeat(3,41px);
+    gap:4px;
+  }
+  .mobile-pad button{height:41px;border-radius:12px;font-size:16px}
+  .mobile-actions{
+    right:12px;
+    bottom:max(16px,env(safe-area-inset-bottom));
+    gap:6px;
+  }
+  .mobile-actions button{width:49px;height:49px;font-size:8px}
+  .mobile-actions .action-jump{width:57px;height:57px}
+  .mobile-actions .action-use{width:44px;height:44px}
+  .mobile-camera-hint{display:none}
+}
+@media(max-width:430px){
+  .cinema-location{display:none}
+  .cinema-menu{left:20px;width:calc(100vw - 40px);top:46%}
+  .cinema-menu h1{font-size:clamp(76px,19vw,91px)}
+  .cinema-side-note{display:none}
+  .cinema-footer span:nth-child(2){display:none}
+}
+@media(max-height:730px) and (max-width:800px){
+  .cinema-menu{top:44%;transform:translateY(-38%) scale(.91);transform-origin:left center}
+  .hud-bottom-left,.hud-bottom-right{bottom:max(148px,calc(env(safe-area-inset-bottom) + 135px))}
+}
+@media(max-width:360px){
+  .hud-bottom-left{width:48vw;padding:8px}
+  .hud-bottom-right{width:82px}
+  .mobile-pad{grid-template-columns:repeat(3,37px)}
+  .mobile-pad button{height:37px}
+  .mobile-actions{gap:4px}
+  .mobile-actions button{width:45px;height:45px}
+  .mobile-actions .action-jump{width:52px;height:52px}
+  .mobile-actions .action-use{width:41px;height:41px}
+}
