@@ -405,7 +405,7 @@ function findBone(root, fragment) {
 }
 function loadJasonCharacter() {
   const loader = new GLTFLoader();
-  loader.load('./assets/jason-duval.glb', gltf => {
+  loader.load('./assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb', gltf => {
     const model = gltf.scene;
     model.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(model);
@@ -451,8 +451,9 @@ function loadJasonCharacter() {
       }
     }
     console.info('[NEON DISTRICT] Jason character loaded; rig bones:', Object.keys(riggedBones));
+    if (!Object.keys(riggedBones).length) console.warn('[NEON DISTRICT] Model loaded, but expected Bip01 bones were not found.');
   }, undefined, error => {
-    console.warn('[NEON DISTRICT] assets/jason-duval.glb not found yet; using fallback character.', error);
+    console.warn('[NEON DISTRICT] Jason GLB failed to load; keeping fallback character.', error);
   });
 }
 function updateRiggedAnimation(moving, running, phase) {
