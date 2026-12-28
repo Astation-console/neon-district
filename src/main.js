@@ -623,6 +623,8 @@ function drawMinimap() {
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(player.position.x, player.position.z, 3.8, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#60edff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(player.position.x, player.position.z - 9); ctx.lineTo(player.position.x - 4, player.position.z + 4); ctx.lineTo(player.position.x + 4, player.position.z + 4); ctx.closePath(); ctx.stroke();
   ctx.restore();
+  const px = player.position.x, pz = player.position.z;
+  ui.district.textContent = pz < -85 ? 'NORTH POINT' : px > 85 ? 'NEON STRIP' : px < -85 ? 'OLD HARBOR' : pz > 85 ? 'PALM COAST' : 'DOWNTOWN';
 }
 
 // Time and city lighting
@@ -677,6 +679,7 @@ function returnToTitle() {
 }
 $('new-game').addEventListener('click', () => {
   money = 2500; deliveries = 0; elapsed = 0;
+  try { localStorage.removeItem('neon-district-save'); } catch (error) { /* storage may be disabled */ }
   player.position.set(0, 0, 0);
   parcels.forEach(p => { p.collected = false; p.group.visible = true; });
   ui.money.textContent = formatMoney(money); updateObjective(); startGame(false);
