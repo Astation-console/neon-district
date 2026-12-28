@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 // NEON DISTRICT — Vice Coast / procedural open-world prototype
 const $ = (id) => document.getElementById(id);
@@ -345,6 +346,8 @@ setLoading(67, 'PRZYGOTOWYWANIE POSTACI...');
 const player = new THREE.Group();
 scene.add(player);
 player.position.set(0, 0, 0);
+const fallbackVisual = new THREE.Group();
+player.add(fallbackVisual);
 const skin = material(0xc58a6a, 0.82, 0.02);
 const jacket = material(0x263e52, 0.68, 0.2);
 const jacketDark = material(0x152536, 0.66, 0.2);
@@ -354,7 +357,7 @@ const hair = material(0x171a20, 0.84);
 const shirtLine = material(0x72d9e7, 0.4, 0.6);
 const torso = new THREE.Group();
 torso.position.y = 1.28;
-player.add(torso);
+fallbackVisual.add(torso);
 const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.42, 6, 12), jacket);
 chest.scale.set(1, 1.05, 0.72); chest.position.y = 0.16; chest.castShadow = true; torso.add(chest);
 addBox(torso, 0, 0.15, -0.265, 0.11, 0.72, 0.035, shirtLine, false, false);
@@ -372,7 +375,7 @@ for (const x of [-0.09, 0.09]) {
 const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), skin);
 nose.position.set(0, 0.855, -0.25); torso.add(nose);
 function makeLimb(x, y, length, radius, mat, foot = false) {
-  const pivot = new THREE.Group(); pivot.position.set(x, y, 0); player.add(pivot);
+  const pivot = new THREE.Group(); pivot.position.set(x, y, 0); fallbackVisual.add(pivot);
   const upper = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length - radius * 2, 5, 10), mat);
   upper.position.y = -length / 2; upper.castShadow = true; pivot.add(upper);
   if (foot) {
@@ -391,6 +394,88 @@ const legR = makeLimb(0.21, 0.91, 0.9, 0.17, pants, true);
 const backpack = addBox(torso, 0, 0.05, 0.26, 0.42, 0.58, 0.2, jacketDark);
 backpack.position.z = 0.24;
 
+
+let riggedCharacter = null;
+let riggedBones = {};
+let riggedRest = {};
+function findBone(root, fragment) {
+  let found = null;
+  root.traverse(node => { if (!found && node.isBone && node.name.includes(fragment)) found = node; });
+  return found;
+}
+function loadJasonCharacter() {
+  const loader = new GLTFLoader();
+  loader.load('./assets/jason-duval.glb', gltf => {
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const height = Math.max(0.01, bounds.max.y - bounds.min.y);
+    const scale = 3.15 / height;
+    model.scale.setScalar(scale);
+    model.position.set(
+      -(bounds.min.x + bounds.max.x) * 0.5 * scale,
+      -bounds.min.y * scale,
+      -(bounds.min.z + bounds.max.z) * 0.5 * scale
+    );
+    model.rotation.y = Math.PI;
+    model.traverse(node => {
+      if (node.isMesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+        if (node.material) {
+          node.material.metalness = Math.min(node.material.metalness ?? 0, 0.2);
+          node.material.roughness = Math.max(node.material.roughness ?? 0.7, 0.55);
+        }
+      }
+    });
+    player.add(model);
+    fallbackVisual.visible = false;
+    riggedCharacter = model;
+    const boneKeys = {
+      leftUpperArm: 'Bip01_L_UpperArm',
+      rightUpperArm: 'Bip01_R_UpperArm',
+      leftForearm: 'Bip01_L_Forearm',
+      rightForearm: 'Bip01_R_Forearm',
+      leftThigh: 'Bip01_L_Thigh',
+      rightThigh: 'Bip01_R_Thigh',
+      leftCalf: 'Bip01_L_Calf',
+      rightCalf: 'Bip01_R_Calf',
+      spine: 'Bip01_Spine2',
+      head: 'Bip01_Head1'
+    };
+    for (const [key, fragment] of Object.entries(boneKeys)) {
+      const bone = findBone(model, fragment);
+      if (bone) {
+        riggedBones[key] = bone;
+        riggedRest[key] = bone.quaternion.clone();
+      }
+    }
+    console.info('[NEON DISTRICT] Jason character loaded; rig bones:', Object.keys(riggedBones));
+  }, undefined, error => {
+    console.warn('[NEON DISTRICT] assets/jason-duval.glb not found yet; using fallback character.', error);
+  });
+}
+function updateRiggedAnimation(moving, running, phase) {
+  if (!riggedCharacter) return;
+  const swing = moving ? Math.sin(phase) * (running ? 0.68 : 0.48) : Math.sin(phase * 0.5) * 0.025;
+  const setBone = (key, x, z = 0) => {
+    const bone = riggedBones[key], rest = riggedRest[key];
+    if (!bone || !rest) return;
+    bone.quaternion.copy(rest);
+    bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)));
+  };
+  setBone('leftUpperArm', swing, 0.015);
+  setBone('rightUpperArm', -swing, -0.015);
+  setBone('leftForearm', moving ? -0.12 : -0.04);
+  setBone('rightForearm', moving ? -0.12 : -0.04);
+  setBone('leftThigh', -swing * 0.92);
+  setBone('rightThigh', swing * 0.92);
+  setBone('leftCalf', moving ? Math.max(0, Math.sin(phase + Math.PI)) * 0.58 : 0.025);
+  setBone('rightCalf', moving ? Math.max(0, Math.sin(phase)) * 0.58 : 0.025);
+  setBone('spine', moving ? Math.sin(phase * 2) * 0.025 : Math.sin(phase) * 0.008);
+  setBone('head', Math.sin(phase * 0.5) * 0.012);
+}
+loadJasonCharacter();
 // Five glowing delivery beacons create a simple free-roam activity
 setLoading(77, 'ROZMIESZCZANIE ZADAŃ...');
 const parcelPoints = [
@@ -513,7 +598,8 @@ function updatePlayer(dt) {
   const swing = moving ? Math.sin(walkPhase) * (running ? 0.88 : 0.62) : Math.sin(walkPhase) * 0.018;
   armL.rotation.x = swing; armR.rotation.x = -swing;
   legL.rotation.x = -swing; legR.rotation.x = swing;
-  torso.rotation.z = moving ? Math.sin(walkPhase) * 0.025 : Math.sin(walkPhase * 0.5) * 0.007;
+  if (fallbackVisual.visible) torso.rotation.z = moving ? Math.sin(walkPhase) * 0.025 : Math.sin(walkPhase * 0.5) * 0.007;
+  updateRiggedAnimation(moving, running, walkPhase);
   torso.position.y = 1.28 + (moving ? Math.abs(Math.sin(walkPhase * 2)) * 0.035 : Math.sin(walkPhase) * 0.008);
   if (keys[' '] && onGround) {
     verticalVelocity = 8.2; onGround = false;
