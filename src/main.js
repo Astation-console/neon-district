@@ -44,11 +44,11 @@ scene.fog = new THREE.Fog(0x07111f, 85, 390);
 const camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.1, 850);
 camera.position.set(50, 31, 70);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.2;
 renderer.shadowMap.enabled = settings.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.id = 'world-canvas';
@@ -56,9 +56,9 @@ renderer.domElement.setAttribute('aria-label', 'Świat gry NEON DISTRICT');
 document.body.appendChild(renderer.domElement);
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
-const hemi = new THREE.HemisphereLight(0x9ec9ec, 0x1e2b38, 1.1);
+const hemi = new THREE.HemisphereLight(0xb9d8ee, 0x263344, 1.35);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffd5bd, 0.65);
+const sun = new THREE.DirectionalLight(0xffd5bd, 0.78);
 sun.position.set(-90, 130, 75);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -68,7 +68,7 @@ sun.shadow.camera.top = 120;
 sun.shadow.camera.bottom = -120;
 sun.shadow.bias = -0.00025;
 scene.add(sun);
-const moonFill = new THREE.DirectionalLight(0x5489c9, 0.75);
+const moonFill = new THREE.DirectionalLight(0x709dcc, 1.0);
 moonFill.position.set(80, 65, -100);
 scene.add(moonFill);
 
@@ -76,10 +76,10 @@ function material(color, roughness = 0.7, metalness = 0.15, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 }
 const mats = {
-  asphalt: material(0x171e29, 0.94),
-  sidewalk: material(0x454d59, 0.86),
+  asphalt: material(0x222d3a, 0.92),
+  sidewalk: material(0x56616d, 0.86),
   curb: material(0x78818a, 0.8),
-  concrete: material(0x586371, 0.84),
+  concrete: material(0x697783, 0.84),
   darkMetal: material(0x111a26, 0.4, 0.72),
   glass: material(0x142d42, 0.19, 0.76),
   leaf: material(0x16463f, 0.94),
@@ -145,8 +145,8 @@ for (let line = -180; line <= 180; line += roadStep) {
 
 setLoading(18, 'BUDOWANIE DZIELNIC...');
 const windowGeometry = new THREE.BoxGeometry(1.0, 1.32, 0.075);
-const coolWindowMaterial = new THREE.MeshStandardMaterial({ color: 0x86d9ec, emissive: 0x2d99c4, emissiveIntensity: 0.8, roughness: 0.24, metalness: 0.28 });
-const warmWindowMaterial = new THREE.MeshStandardMaterial({ color: 0xffd6a0, emissive: 0xffa84d, emissiveIntensity: 0.72, roughness: 0.28, metalness: 0.12 });
+const coolWindowMaterial = new THREE.MeshStandardMaterial({ color: 0x86d9ec, emissive: 0x2d99c4, emissiveIntensity: 1.08, roughness: 0.24, metalness: 0.28 });
+const warmWindowMaterial = new THREE.MeshStandardMaterial({ color: 0xffd6a0, emissive: 0xffa84d, emissiveIntensity: 0.96, roughness: 0.28, metalness: 0.12 });
 const facadeColors = [0x202c3b, 0x293543, 0x1b2c3b, 0x303442, 0x253745, 0x343b45];
 const signNames = ['NOVA HOTEL', '24 / 7 MARKET', 'VICE MOTORS', 'NEON CLUB', 'OCEAN VIEW', 'PALM PLAZA'];
 
@@ -225,7 +225,7 @@ function createBuilding(x, z, w, d, h, index, random) {
     group.add(sign);
     addBox(group, 0, sign.position.y - 1.13, d / 2 + 0.17, Math.min(15, w * 0.8), 0.12, 0.22, mats.darkMetal, false);
   }
-  colliders.push({ minX: x - w / 2 - 0.85, maxX: x + w / 2 + 0.85, minZ: z - d / 2 - 0.85, maxZ: z + d / 2 + 0.85 });
+  colliders.push({ minX: x - w / 2 - 0.85, maxX: x + w / 2 + 0.85, minZ: z - d / 2 - 0.85, maxZ: z + d / 2 + 0.85, maxY: h + 2 });
   buildingsForMap.push({ x, z, w, d });
 }
 
@@ -274,6 +274,19 @@ for (let line = -120; line <= 120; line += 60) {
   }
 }
 
+// A small number of real, non-shadow-casting street lights brighten the roads
+// without multiplying the lighting cost across every lamp on mobile devices.
+const streetLightPositions = [
+  [-112, -46], [-52, 14], [10, -110], [70, -48],
+  [-48, 72], [112, 52], [10, 132], [132, -130]
+];
+for (const [x, z] of streetLightPositions) {
+  const light = new THREE.PointLight(0xffc98f, 13, 29, 2);
+  light.position.set(x, 5.2, z);
+  light.castShadow = false;
+  scene.add(light);
+}
+
 // A pocket park in the center of Downtown
 const park = new THREE.Group();
 park.position.set(30, 0, 30);
@@ -291,6 +304,55 @@ fountainCore.position.y = 1.1; fountain.add(fountainCore);
 for (let a = 0; a < 8; a++) {
   const ang = a * Math.PI / 4;
   createTree(30 + Math.cos(ang) * 12.1, 30 + Math.sin(ang) * 12.1, 0.8);
+}
+function createPalm(x, z, scale = 1) {
+  const palm = new THREE.Group();
+  palm.position.set(x, 0, z);
+  scene.add(palm);
+  const trunkMaterial = material(0x8b7058, 0.94, 0.02);
+  const leafMaterial = material(0x236b55, 0.9, 0.02);
+  for (let segment = 0; segment < 5; segment++) {
+    const bend = Math.sin(segment * 0.36) * 0.12 * scale;
+    const trunkPart = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105 * scale, 0.16 * scale, 1.12 * scale, 7),
+      trunkMaterial
+    );
+    trunkPart.position.set(bend, (segment + 0.5) * 1.12 * scale, 0);
+    trunkPart.castShadow = true;
+    palm.add(trunkPart);
+  }
+  const crown = new THREE.Vector3(Math.sin(1.45) * 0.12 * scale, 5.7 * scale, 0);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let leaf = 0; leaf < 8; leaf++) {
+    const angle = leaf * Math.PI / 4;
+    const direction = new THREE.Vector3(Math.cos(angle) * 3.15, -1.45, Math.sin(angle) * 3.15).multiplyScalar(scale);
+    const frond = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012 * scale, 0.105 * scale, direction.length(), 5),
+      leafMaterial
+    );
+    frond.position.copy(crown).addScaledVector(direction, 0.5);
+    frond.quaternion.setFromUnitVectors(up, direction.clone().normalize());
+    frond.castShadow = true;
+    palm.add(frond);
+    for (const side of [-1, 1]) {
+      for (let leaflet = 1; leaflet <= 3; leaflet++) {
+        const t = leaflet / 4;
+        const base = crown.clone().addScaledVector(direction, t);
+        const lateral = new THREE.Vector3(-Math.sin(angle), 0.1, Math.cos(angle)).multiplyScalar(side * (0.55 + t * 0.55) * scale);
+        const bladeDirection = direction.clone().normalize().multiplyScalar(0.8 * scale).add(lateral);
+        const blade = new THREE.Mesh(
+          new THREE.ConeGeometry(0.12 * scale, bladeDirection.length(), 4),
+          leafMaterial
+        );
+        blade.position.copy(base).addScaledVector(bladeDirection, 0.5);
+        blade.quaternion.setFromUnitVectors(up, bladeDirection.normalize());
+        palm.add(blade);
+      }
+    }
+  }
+}
+for (const [x, z, size] of [[15, 15, 0.9], [45, 15, 0.9], [15, 45, 0.9], [45, 45, 0.9], [-25, -40, 1.05], [88, -32, 0.95], [-88, 92, 0.9]]) {
+  createPalm(x, z, size);
 }
 function createBench(x, z, rot = 0) {
   const bench = new THREE.Group(); bench.position.set(x, 0, z); bench.rotation.y = rot; park.add(bench);
@@ -405,33 +467,36 @@ function findBone(root, fragment) {
 }
 function loadJasonCharacter() {
   const loader = new GLTFLoader();
-  loader.load('./assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb', gltf => {
+  const modelUrl = new URL('../assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb', import.meta.url).href;
+  loader.load(modelUrl, gltf => {
     const model = gltf.scene;
     model.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(model);
+    const center = bounds.getCenter(new THREE.Vector3());
     const height = Math.max(0.01, bounds.max.y - bounds.min.y);
     const scale = 3.15 / height;
-    model.scale.setScalar(scale);
-    model.position.set(
-      -(bounds.min.x + bounds.max.x) * 0.5 * scale,
-      -bounds.min.y * scale,
-      -(bounds.min.z + bounds.max.z) * 0.5 * scale
-    );
-    model.rotation.y = Math.PI;
+
+    // Normalize around the model's real bounds, then rotate the wrapper.
+    // This prevents an off-center source pivot from shifting the character.
+    const characterRoot = new THREE.Group();
+    characterRoot.scale.setScalar(scale);
+    characterRoot.rotation.y = Math.PI;
+    model.position.set(-center.x, -bounds.min.y, -center.z);
     model.traverse(node => {
-      if (node.isMesh) {
-        node.castShadow = true;
-        node.receiveShadow = true;
-        if (node.material) {
-          node.material.metalness = Math.min(node.material.metalness ?? 0, 0.2);
-          node.material.roughness = Math.max(node.material.roughness ?? 0.7, 0.55);
-        }
-      }
+      if (!node.isMesh) return;
+      node.castShadow = true;
+      node.receiveShadow = true;
+      node.frustumCulled = true;
     });
-    player.add(model);
+    characterRoot.add(model);
+    player.add(characterRoot);
     fallbackVisual.visible = false;
-    riggedCharacter = model;
+    riggedCharacter = characterRoot;
+
     const boneKeys = {
+      pelvis: 'Bip01_Pelvis',
+      leftClavicle: 'Bip01_L_Clavicle',
+      rightClavicle: 'Bip01_R_Clavicle',
       leftUpperArm: 'Bip01_L_UpperArm',
       rightUpperArm: 'Bip01_R_UpperArm',
       leftForearm: 'Bip01_L_Forearm',
@@ -440,7 +505,10 @@ function loadJasonCharacter() {
       rightThigh: 'Bip01_R_Thigh',
       leftCalf: 'Bip01_L_Calf',
       rightCalf: 'Bip01_R_Calf',
+      leftFoot: 'Bip01_L_Foot',
+      rightFoot: 'Bip01_R_Foot',
       spine: 'Bip01_Spine2',
+      neck: 'Bip01_Neck1',
       head: 'Bip01_Head1'
     };
     for (const [key, fragment] of Object.entries(boneKeys)) {
@@ -450,31 +518,56 @@ function loadJasonCharacter() {
         riggedRest[key] = bone.quaternion.clone();
       }
     }
-    console.info('[NEON DISTRICT] Jason character loaded; rig bones:', Object.keys(riggedBones));
-    if (!Object.keys(riggedBones).length) console.warn('[NEON DISTRICT] Model loaded, but expected Bip01 bones were not found.');
-  }, undefined, error => {
-    console.warn('[NEON DISTRICT] Jason GLB failed to load; keeping fallback character.', error);
+    const missingBones = Object.keys(boneKeys).filter(key => !riggedBones[key]);
+    console.info('[NEON DISTRICT] Jason loaded:', {
+      height: height.toFixed(2),
+      animatedBones: Object.keys(riggedBones),
+      missingBones
+    });
+    window.__neonJasonStatus = 'loaded';
+    if (missingBones.length) console.warn('[NEON DISTRICT] Missing rig bones:', missingBones);
+  }, progress => {
+    if (progress.total > 0) {
+      window.__neonJasonProgress = Math.round(progress.loaded / progress.total * 100);
+    }
+  }, error => {
+    window.__neonJasonStatus = 'error';
+    console.error('[NEON DISTRICT] Jason GLB failed to load:', error);
+    fallbackVisual.visible = true;
   });
 }
+const poseEuler = new THREE.Euler(0, 0, 0, 'XYZ');
+const poseQuaternion = new THREE.Quaternion();
 function updateRiggedAnimation(moving, running, phase) {
   if (!riggedCharacter) return;
-  const swing = moving ? Math.sin(phase) * (running ? 0.68 : 0.48) : Math.sin(phase * 0.5) * 0.025;
-  const setBone = (key, x, z = 0) => {
-    const bone = riggedBones[key], rest = riggedRest[key];
+  const cycle = Math.sin(phase);
+  const oppositeCycle = Math.sin(phase + Math.PI);
+  const swing = moving ? cycle * (running ? 0.76 : 0.5) : Math.sin(phase * 0.5) * 0.018;
+  const setBone = (key, x = 0, y = 0, z = 0) => {
+    const bone = riggedBones[key];
+    const rest = riggedRest[key];
     if (!bone || !rest) return;
-    bone.quaternion.copy(rest);
-    bone.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)));
+    poseEuler.set(x, y, z, 'XYZ');
+    poseQuaternion.setFromEuler(poseEuler);
+    bone.quaternion.copy(rest).multiply(poseQuaternion);
   };
-  setBone('leftUpperArm', swing, 0.015);
-  setBone('rightUpperArm', -swing, -0.015);
-  setBone('leftForearm', moving ? -0.12 : -0.04);
-  setBone('rightForearm', moving ? -0.12 : -0.04);
-  setBone('leftThigh', -swing * 0.92);
-  setBone('rightThigh', swing * 0.92);
-  setBone('leftCalf', moving ? Math.max(0, Math.sin(phase + Math.PI)) * 0.58 : 0.025);
-  setBone('rightCalf', moving ? Math.max(0, Math.sin(phase)) * 0.58 : 0.025);
+
+  setBone('leftClavicle', 0, 0, moving ? 0.035 : 0.008);
+  setBone('rightClavicle', 0, 0, moving ? -0.035 : -0.008);
+  setBone('leftUpperArm', swing, 0, 0.035);
+  setBone('rightUpperArm', -swing, 0, -0.035);
+  setBone('leftForearm', moving ? 0.08 + Math.max(0, -cycle) * (running ? 0.48 : 0.3) : 0.035);
+  setBone('rightForearm', moving ? 0.08 + Math.max(0, cycle) * (running ? 0.48 : 0.3) : 0.035);
+  setBone('leftThigh', -swing * 0.88);
+  setBone('rightThigh', swing * 0.88);
+  setBone('leftCalf', moving ? Math.max(0, -cycle) * (running ? 0.72 : 0.48) : 0.012);
+  setBone('rightCalf', moving ? Math.max(0, cycle) * (running ? 0.72 : 0.48) : 0.012);
+  setBone('leftFoot', moving ? Math.max(0, cycle) * 0.18 : 0);
+  setBone('rightFoot', moving ? Math.max(0, oppositeCycle) * 0.18 : 0);
+  setBone('pelvis', 0, moving ? Math.sin(phase * 2) * 0.025 : 0, moving ? Math.sin(phase) * 0.018 : 0);
   setBone('spine', moving ? Math.sin(phase * 2) * 0.025 : Math.sin(phase) * 0.008);
-  setBone('head', Math.sin(phase * 0.5) * 0.012);
+  setBone('neck', 0, Math.sin(phase * 0.45) * 0.012, 0);
+  setBone('head', Math.sin(phase * 0.5) * 0.012, Math.sin(phase * 0.35) * 0.018, 0);
 }
 loadJasonCharacter();
 // Five glowing delivery beacons create a simple free-roam activity
@@ -571,36 +664,48 @@ function collides(x, z) {
   }
   return false;
 }
+const playerVelocity = new THREE.Vector3();
+const desiredPlayerVelocity = new THREE.Vector3();
 function updatePlayer(dt) {
   const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  const move = new THREE.Vector3();
-  if (keys.w || keys.arrowup) move.add(forward);
-  if (keys.s || keys.arrowdown) move.sub(forward);
-  if (keys.d || keys.arrowright) move.add(right);
-  if (keys.a || keys.arrowleft) move.sub(right);
-  const moving = move.lengthSq() > 0.001;
+  const input = new THREE.Vector3();
+  if (keys.w || keys.arrowup) input.add(forward);
+  if (keys.s || keys.arrowdown) input.sub(forward);
+  if (keys.d || keys.arrowright) input.add(right);
+  if (keys.a || keys.arrowleft) input.sub(right);
+  const hasInput = input.lengthSq() > 0.001;
   const running = !!keys.shift;
+  desiredPlayerVelocity.set(0, 0, 0);
+  if (hasInput) desiredPlayerVelocity.copy(input.normalize()).multiplyScalar(running ? 12.2 : 7.4);
+  const acceleration = hasInput ? (running ? 24 : 19) : 15;
+  playerVelocity.lerp(desiredPlayerVelocity, 1 - Math.exp(-acceleration * dt));
+
+  const dx = playerVelocity.x * dt;
+  const dz = playerVelocity.z * dt;
+  const nextX = clamp(player.position.x + dx, -207, 207);
+  if (!collides(nextX, player.position.z)) player.position.x = nextX;
+  else playerVelocity.x = 0;
+  const nextZ = clamp(player.position.z + dz, -207, 207);
+  if (!collides(player.position.x, nextZ)) player.position.z = nextZ;
+  else playerVelocity.z = 0;
+
+  const speed = playerVelocity.length();
+  const moving = speed > 0.32;
+  const actuallyRunning = running && speed > 8.2;
   if (moving) {
-    move.normalize();
-    const speed = running ? 12.2 : 7.4;
-    const dx = move.x * speed * dt, dz = move.z * speed * dt;
-    const nextX = clamp(player.position.x + dx, -207, 207);
-    if (!collides(nextX, player.position.z)) player.position.x = nextX;
-    const nextZ = clamp(player.position.z + dz, -207, 207);
-    if (!collides(player.position.x, nextZ)) player.position.z = nextZ;
-    const targetRotation = Math.atan2(-move.x, -move.z);
+    const targetRotation = Math.atan2(-playerVelocity.x, -playerVelocity.z);
     const deltaRotation = THREE.MathUtils.euclideanModulo(targetRotation - player.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
-    player.rotation.y += deltaRotation * Math.min(1, dt * 12);
-    walkPhase += dt * (running ? 13 : 9);
+    player.rotation.y += deltaRotation * (1 - Math.exp(-12 * dt));
+    walkPhase += dt * (7.2 + speed * 0.58);
   } else {
-    walkPhase += dt * 1.7;
+    walkPhase += dt * 1.4;
   }
-  const swing = moving ? Math.sin(walkPhase) * (running ? 0.88 : 0.62) : Math.sin(walkPhase) * 0.018;
+  const swing = moving ? Math.sin(walkPhase) * (actuallyRunning ? 0.88 : 0.62) : Math.sin(walkPhase) * 0.018;
   armL.rotation.x = swing; armR.rotation.x = -swing;
   legL.rotation.x = -swing; legR.rotation.x = swing;
   if (fallbackVisual.visible) torso.rotation.z = moving ? Math.sin(walkPhase) * 0.025 : Math.sin(walkPhase * 0.5) * 0.007;
-  updateRiggedAnimation(moving, running, walkPhase);
+  updateRiggedAnimation(moving, actuallyRunning, walkPhase);
   torso.position.y = 1.28 + (moving ? Math.abs(Math.sin(walkPhase * 2)) * 0.035 : Math.sin(walkPhase) * 0.008);
   if (keys[' '] && onGround) {
     verticalVelocity = 8.2; onGround = false;
@@ -611,14 +716,32 @@ function updatePlayer(dt) {
 }
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
+const cameraDirection = new THREE.Vector3();
+const cameraRaycaster = new THREE.Raycaster();
+const cameraHit = new THREE.Vector3();
+const cameraBounds = new THREE.Box3();
 function updateCamera(dt) {
-  cameraTarget.set(player.position.x, player.position.y + 1.5, player.position.z);
-  const distance = 7.2;
+  cameraTarget.set(player.position.x, player.position.y + 1.55, player.position.z);
+  const distance = 7.9;
   desiredCamera.set(
-    cameraTarget.x + Math.sin(yaw) * distance,
-    cameraTarget.y + 2.55 + pitch * 3.2,
-    cameraTarget.z + Math.cos(yaw) * distance
+    cameraTarget.x + Math.sin(yaw) * distance + Math.cos(yaw) * 0.42,
+    cameraTarget.y + 2.75 + pitch * 3.5,
+    cameraTarget.z + Math.cos(yaw) * distance - Math.sin(yaw) * 0.42
   );
+  cameraDirection.subVectors(desiredCamera, cameraTarget).normalize();
+  const requestedDistance = cameraTarget.distanceTo(desiredCamera);
+  cameraRaycaster.set(cameraTarget, cameraDirection);
+  let safeDistance = requestedDistance;
+  for (const building of colliders) {
+    cameraBounds.min.set(building.minX, 0, building.minZ);
+    cameraBounds.max.set(building.maxX, building.maxY || 100, building.maxZ);
+    const hit = cameraRaycaster.ray.intersectBox(cameraBounds, cameraHit);
+    if (hit) {
+      const hitDistance = cameraTarget.distanceTo(hit);
+      if (hitDistance > 0.35) safeDistance = Math.min(safeDistance, Math.max(2.25, hitDistance - 0.5));
+    }
+  }
+  desiredCamera.copy(cameraTarget).addScaledVector(cameraDirection, safeDistance);
   camera.position.lerp(desiredCamera, 1 - Math.pow(0.00045, dt));
   camera.lookAt(cameraTarget);
 }
@@ -726,10 +849,10 @@ function updateTime(dt) {
   const daylight = clamp((Math.sin(((totalMinutes / 60) - 6) / 12 * Math.PI) + 0.12) / 0.8, 0, 1);
   scene.background.copy(nightColor).lerp(dayColor, daylight * 0.78);
   scene.fog.color.copy(scene.background);
-  sun.intensity = 0.16 + daylight * 1.25;
-  hemi.intensity = 0.55 + daylight * 0.95;
-  moonFill.intensity = 0.18 + (1 - daylight) * 0.62;
-  renderer.toneMappingExposure = 0.95 + daylight * 0.22;
+  sun.intensity = 0.2 + daylight * 1.25;
+  hemi.intensity = 0.82 + daylight * 0.82;
+  moonFill.intensity = 0.32 + (1 - daylight) * 0.72;
+  renderer.toneMappingExposure = 1.08 + daylight * 0.18;
 }
 
 // Interface and state
@@ -770,6 +893,7 @@ $('new-game').addEventListener('click', () => {
   player.rotation.y = 0;
   try { localStorage.removeItem('neon-district-save'); } catch (error) { /* storage may be disabled */ }
   player.position.set(0, 0, 0);
+  playerVelocity.set(0, 0, 0);
   parcels.forEach(p => { p.collected = false; p.group.visible = true; });
   ui.money.textContent = formatMoney(money); updateObjective(); startGame(false);
 });
