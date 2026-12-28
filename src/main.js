@@ -495,6 +495,19 @@ function finishBoot() {
   if (!worldReady || !characterReady) return;
   const loaded = window.__neonJasonStatus === 'loaded';
   setLoading(100, loaded ? 'VICE COAST GOTOWE' : 'VICE COAST GOTOWE • TRYB ZAPASOWY');
+
+  // Always return to a visible title screen after boot. This guards against
+  // stale UI state or a previous session leaving the 3D world visible alone.
+  state = 'menu';
+  ui.menu.classList.remove('is-hidden');
+  ui.menu.style.display = 'block';
+  ui.menu.style.visibility = 'visible';
+  ui.menu.style.opacity = '1';
+  ui.menu.style.pointerEvents = 'auto';
+  ui.menu.style.zIndex = '50';
+  ui.hud.classList.add('is-hidden');
+  ui.mobile.classList.add('is-hidden');
+  ui.pause.classList.add('is-hidden');
   setTimeout(() => ui.loading.classList.add('done'), 350);
 }
 function loadJasonCharacter() {
