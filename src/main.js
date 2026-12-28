@@ -27,6 +27,7 @@ const cars = [];
 const parcels = [];
 let rig = null;
 let rigBones = {};
+let rigRest = {};
 let characterLoaded = false;
 let worldReady = false;
 let renderer, scene, camera, sun, hemi, clock;
@@ -352,6 +353,7 @@ function loadJason() {
   const loader=new GLTFLoader();
   const url=new URL('../assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb',import.meta.url).href;
   loader.load(url,gltf=>{
+    try {
     const model=gltf.scene;
     model.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(model);
@@ -379,8 +381,15 @@ function loadJason() {
       rightLeg:findBone(wrapper,['r_thigh','rightthigh']),
       spine:findBone(wrapper,['spine1','spine_01'])
     };
+    rigRest={};
+    Object.entries(rigBones).forEach(([key,bone])=>{if(bone)rigRest[key]={x:bone.rotation.x,y:bone.rotation.y,z:bone.rotation.z};});
     characterLoaded=true;
     notify('JASON DUVAL GOTOWY');
+    } catch(error) {
+      console.error('Jason model setup failed',error);
+      characterLoaded=false;
+      if(fallback)fallback.visible=true;
+    }
   },progress=>{
     if(progress.total)setLoading(19+Math.round(progress.loaded/progress.total*21),'ŁADOWANIE MODELU JASONA...');
   },error=>{
@@ -463,11 +472,11 @@ function updateRigAnimation(moving,running,phase) {
     torso.position.y=1.18+(moving?Math.abs(Math.sin(phase*2))*.035:0);
   }
   if(rig){
-    if(rigBones.leftArm)rigBones.leftArm.rotation.x+=swing*.045;
-    if(rigBones.rightArm)rigBones.rightArm.rotation.x-=swing*.045;
-    if(rigBones.leftLeg)rigBones.leftLeg.rotation.x-=swing*.055;
-    if(rigBones.rightLeg)rigBones.rightLeg.rotation.x+=swing*.055;
-    if(rigBones.spine)rigBones.spine.rotation.z=moving?Math.sin(phase)*.018:0;
+    if(rigBones.leftArm)rigBones.leftArm.rotation.x=(rigRest.leftArm?.x||0)+swing*.16;
+    if(rigBones.rightArm)rigBones.rightArm.rotation.x=(rigRest.rightArm?.x||0)-swing*.16;
+    if(rigBones.leftLeg)rigBones.leftLeg.rotation.x=(rigRest.leftLeg?.x||0)-swing*.20;
+    if(rigBones.rightLeg)rigBones.rightLeg.rotation.x=(rigRest.rightLeg?.x||0)+swing*.20;
+    if(rigBones.spine)rigBones.spine.rotation.z=(rigRest.spine?.z||0)+(moving?Math.sin(phase)*.018:0);
   }
 }
 function updatePlayer(dt) {
