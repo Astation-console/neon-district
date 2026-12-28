@@ -1,24 +1,31 @@
 # NEON DISTRICT — Vice Coast
 
-A browser-based third-person 3D city exploration game built with Three.js. This repository is a playable prototype and an active foundation for a larger open-world project.
+A browser-based third-person 3D city exploration game built with Three.js.
 
 ## Play online
 
-After GitHub Pages is enabled for the `main` branch and repository root, the game is served from:
-
 https://astation-console.github.io/neon-district/
 
-## Current systems
+## Version 2.0 work
 
-- A procedural city grid with varied building heights, lit windows, rooftop equipment, neon storefront signs, sidewalks, intersections and crosswalks.
-- A central pocket park with a fountain, benches and trees.
-- Third-person character with separate articulated body parts, walk/run cycles and jumping.
-- Follow camera with mouse-look on desktop and drag-look on touch screens.
-- Collision against building footprints.
-- Moving street traffic with individual low-poly cars, headlights, tail lights and wheels.
-- Five glowing delivery beacons, a cash reward loop and a local save slot.
-- Minimap, live district label, in-game clock, pause menu and graphics settings.
-- Responsive touch controls for movement, running, jumping and interaction.
+- Uses the Jason Duval GLB stored at `assets/grand_theft_auto_vi_-_jason_duval_model_rip.glb`.
+- Waits for the character asset to finish loading before dismissing the startup screen.
+- Procedural walk/run posing is driven by the GLB's ValveBiped skeleton. The supplied GLB contains a rig but no baked animation clips.
+- Camera follow uses a stable third-person offset and checks building bounds to avoid placing the camera through towers.
+- Movement uses acceleration and deceleration rather than immediate full-speed changes.
+- Updated Vice Coast lighting, building facade details, balcony sections, palms and street-light pools.
+- Rebuilt the title screen, settings panel, pause screen, HUD and iPhone touch layout.
+
+## Current gameplay systems
+
+- Procedural downtown grid with roads, intersections, crosswalks, illuminated windows, rooftop equipment and storefront signs.
+- Central pocket park with a fountain and benches.
+- Third-person movement, running, jumping and camera look.
+- Building footprint collision.
+- Moving low-poly traffic.
+- Five collectible delivery beacons, cash rewards and local save data.
+- Minimap, district label, in-game clock, pause menu and graphics settings.
+- Touch controls for movement, running, jumping, camera and interaction.
 
 ## Controls
 
@@ -39,22 +46,15 @@ https://astation-console.github.io/neon-district/
 
 ## Run locally
 
-Serve the repository root with any static web server. For example:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
-
-The game imports Three.js from jsDelivr and uses Google Fonts, so an internet connection is required. No build step is needed.
+Serve the repository root with a static web server, then open its local URL. Three.js and the display fonts load from CDNs, so internet access is required.
 
 ## Project structure
 
 - `index.html` — game interface and overlays.
-- `styles.css` — menus, HUD and responsive touch interface.
-- `src/main.js` — 3D world, controls, traffic, missions and save system.
+- `styles.css` — title screen, menus, HUD and responsive touch interface.
+- `src/main.js` — 3D world, character rig, controls, traffic, missions and save system.
+- `assets/` — Jason Duval character model and its embedded textures.
 
 ## Project status
 
-This is an expanding indie prototype, not a finished commercial-scale open world. Models and city assets are generated procedurally in the browser; later releases can replace and extend them with custom authored assets.
+This is an expanding indie prototype, not a finished commercial-scale open world. Version 2.0 is a substantial prototype pass; gameplay and visuals still need hands-on testing on target devices.
