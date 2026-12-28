@@ -144,64 +144,147 @@ function makeBuilding(x,z,w,d,h,index,random) {
   const group = new THREE.Group();
   group.position.set(x,0,z);
   scene.add(group);
-  const palettes = [0x293d4d,0x354858,0x243b4c,0x3e4b56,0x344452,0x4a4b50];
-  const facade = mat(palettes[index % palettes.length], 0.72, 0.38);
+
+  // A varied pastel / glass palette inspired by coastal Florida architecture.
+  const palettes = [
+    [0xe1bda3,0x345665,0x182d3b],
+    [0xd6c6a9,0x5b8583,0x263e48],
+    [0xe6a99b,0x76505b,0x352d3b],
+    [0xb7d0c8,0x315e68,0x1b3440],
+    [0xe3d39d,0x9b6b55,0x3c3537],
+    [0xb5c6dc,0x52667d,0x26384c],
+    [0xd7b8cc,0x78566f,0x332c42],
+    [0xe4c6a0,0x8f6951,0x40353a]
+  ];
+  const palette = palettes[index % palettes.length];
+  const facade = mat(palette[0],0.7,0.12);
+  const trim = mat(palette[1],0.62,0.24);
+  const darkTrim = mat(palette[2],0.52,0.38);
+  const style = index % 4;
+
+  // Main mass, raised ground-floor plinth and roof cap.
   box(group,0,h/2,0,w,h,d,facade);
-  box(group,0,h+0.18,0,w+0.7,0.36,d+0.7,M.dark,false);
-  // Architectural vertical fins and floor bands break up the skyline.
-  for (const side of [-1,1]) {
-    box(group,side*(w/2-0.24),h/2,d/2+0.11,0.22,h,0.16,M.dark,false);
-    box(group,side*(w/2-0.24),h/2,-d/2-0.11,0.22,h,0.16,M.dark,false);
-  }
-  const floors = Math.max(2,Math.floor((h-3)/4.2));
-  for (let floor=1; floor<=Math.min(6,Math.floor(h/14)); floor++) {
-    const y = floor*h/(Math.min(6,Math.floor(h/14))+1);
-    box(group,0,y,d/2+0.105,w,0.09,0.12,M.dark,false);
-  }
-  const cols = Math.max(3,Math.floor(w/3.2));
-  const cool = [], warm = [];
+  box(group,0,1.05,0,w+0.42,2.1,d+0.42,trim,false);
+  box(group,0,h+0.16,0,w+0.65,0.32,d+0.65,darkTrim,false);
+
+  const floors = Math.max(2,Math.floor((h-3.5)/3.7));
+  const colsX = Math.max(3,Math.floor(w/2.75));
+  const colsZ = Math.max(3,Math.floor(d/2.75));
+  const cool = [];
+  const warm = [];
   const dummy = new THREE.Object3D();
+
+  // Correctly spaced window grids on all four sides.
   for(let f=0;f<floors;f++) {
-    const y=3.0+f*4.12;
-    for(let c=0;c<cols;c++) {
-      if(random()<0.12) continue;
-      const px=-w*0.39+c*(w*0.78/Math.max(1,cols-1));
-      const pz=-d*0.39+c*(d*0.78/Math.max(1,cols-1));
-      const isWarm=random()>0.76;
-      for(const face of [0,1,2,3]) {
-        dummy.position.set(face<2?px:(face===2?w/2+0.065:-w/2-0.065),y,face<2?(face===0?d/2+0.065:-d/2-0.065):pz);
+    const y = 3.0 + f*3.7;
+    for(let face=0;face<4;face++) {
+      const count = face<2 ? colsX : colsZ;
+      for(let c=0;c<count;c++) {
+        if(random()<0.1) continue;
+        const t = count<=1 ? 0 : c/(count-1);
+        const px = -w*0.39 + t*w*0.78;
+        const pz = -d*0.39 + t*d*0.78;
+        dummy.position.set(
+          face<2 ? px : (face===2 ? w/2+0.07 : -w/2-0.07),
+          y,
+          face<2 ? (face===0 ? d/2+0.07 : -d/2-0.07) : pz
+        );
         dummy.rotation.set(0,face===0?0:face===1?Math.PI:face===2?Math.PI/2:-Math.PI/2,0);
         dummy.updateMatrix();
-        (isWarm?warm:cool).push(dummy.matrix.clone());
+        (random()>0.76 ? warm : cool).push(dummy.matrix.clone());
       }
     }
   }
   addWindowInstances(group,cool,coolWindow);
   addWindowInstances(group,warm,warmWindow);
-  // Ground-floor lobby and roof equipment.
-  box(group,0,0.85,d/2+0.09,w*0.55,1.7,0.14,M.glass,false);
-  box(group,0,1.72,d/2+0.15,w*0.57,0.11,0.11,M.cyan,false);
-  const ac=1+Math.floor(random()*2);
-  for(let i=0;i<ac;i++){
-    const ax=(random()-.5)*w*.55, az=(random()-.5)*d*.55;
-    box(group,ax,h+.8,az,1.7,1.25,1.35,M.dark);
-    box(group,ax,h+1.46,az,1.25,.08,.95,M.curb,false);
+
+  // Vertical Art-Deco ribs and facade framing.
+  const ribCount = style===0 ? 5 : 3;
+  for(let i=0;i<ribCount;i++) {
+    const px = -w*0.39 + i*(w*0.78/Math.max(1,ribCount-1));
+    box(group,px,h/2,d/2+0.14,0.16,h,0.16,trim,false);
+    if(style===0 || style===2) {
+      box(group,px,h/2,-d/2-0.14,0.16,h,0.16,trim,false);
+    }
   }
-  if(index%5===0){
+  // Strong floor bands on lower coastal hotels and apartment blocks.
+  if(style===1 || style===2) {
+    for(let f=2;f<floors;f+=2) {
+      const y = 2.3 + f*3.7;
+      box(group,0,y,d/2+0.17,w*0.94,0.12,0.2,trim,false);
+    }
+  }
+
+  // Distinct skyline silhouettes: stepped Deco crown, glass penthouse or rooftop terrace.
+  if(style===0) {
+    box(group,0,h+2.0,0,w*0.7,3.7,d*0.7,facade);
+    box(group,0,h+4.0,0,w*0.75,0.22,d*0.75,trim,false);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.08,4.2,7),darkTrim);
+    mast.position.set(0,h+6.9,0);group.add(mast);
+  } else if(style===1) {
+    box(group,0,h+0.9,0,w*0.84,1.45,d*0.84,facade);
+    box(group,0,h+1.7,0,w*0.63,0.2,d*0.63,trim,false);
+    box(group,0,h+2.55,0,w*0.43,1.55,d*0.43,facade);
+  } else {
+    box(group,0,h+0.55,0,w*0.78,0.72,d*0.78,trim,false);
+    // Small rooftop equipment gives the silhouettes more depth.
+    const ac = 1 + Math.floor(random()*2);
+    for(let i=0;i<ac;i++) {
+      const ax=(random()-.5)*w*.45;
+      const az=(random()-.5)*d*.45;
+      box(group,ax,h+1.15,az,1.45,0.95,1.15,darkTrim,false);
+      box(group,ax,h+1.66,az,1.0,0.08,0.8,M.curb,false);
+    }
+  }
+
+  // Ground-floor shop windows, entrance and a coloured awning.
+  box(group,0,1.22,d/2+0.19,w*0.62,1.68,0.12,M.glass,false);
+  box(group,0,2.12,d/2+0.27,w*0.68,0.12,0.18,trim,false);
+  box(group,0,0.25,d/2+0.28,w*0.7,0.18,0.2,darkTrim,false);
+
+  if(index%2===0) {
     const signCanvas=document.createElement('canvas');
-    signCanvas.width=512;signCanvas.height=112;
+    signCanvas.width=512;
+    signCanvas.height=112;
     const ctx=signCanvas.getContext('2d');
-    ctx.fillStyle='#07131e';ctx.fillRect(0,0,512,112);
-    ctx.strokeStyle=index%2?'#70edff':'#ff829e';ctx.lineWidth=5;ctx.strokeRect(4,4,504,104);
-    ctx.fillStyle=ctx.strokeStyle;ctx.font='900 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(['NOVA HOTEL','VICE MOTORS','OCEAN VIEW','PALM PLAZA'][Math.floor(index/5)%4],256,58,470);
-    const tex=new THREE.CanvasTexture(signCanvas);tex.colorSpace=THREE.SRGBColorSpace;
-    const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(14,w*.72),1.9),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
-    sign.position.set(0,Math.min(h-2,8),d/2+.18);group.add(sign);
+    ctx.fillStyle='#101e29';
+    ctx.fillRect(0,0,512,112);
+    ctx.strokeStyle=index%4===0?'#72e7e8':'#f1a18e';
+    ctx.lineWidth=7;
+    ctx.strokeRect(5,5,502,102);
+    ctx.fillStyle=ctx.strokeStyle;
+    ctx.font='900 48px Arial';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    const names=['OCEAN HOTEL','PALM CLUB','VICE MOTORS','SUNSET BAR','COAST MARKET','MIRAGE'];
+    ctx.fillText(names[Math.floor(index/2)%names.length],256,58,470);
+    const tex=new THREE.CanvasTexture(signCanvas);
+    tex.colorSpace=THREE.SRGBColorSpace;
+    const sign=new THREE.Mesh(
+      new THREE.PlaneGeometry(Math.min(12,w*0.78),1.55),
+      new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})
+    );
+    sign.position.set(0,4.0,d/2+0.31);
+    group.add(sign);
   }
-  colliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65,maxY:h+2});
+
+  // Awnings and narrow balconies give low-rise buildings a human scale.
+  if(style===1 || style===3) {
+    for(let floor=1;floor<Math.min(floors,5);floor++) {
+      const y=2.8+floor*3.7;
+      box(group,0,y,d/2+0.3,w*0.76,0.1,0.55,trim,false);
+      box(group,0,y+0.18,d/2+0.55,w*0.76,0.08,0.08,darkTrim,false);
+    }
+  }
+
+  colliders.push({
+    minX:x-w/2-0.8,maxX:x+w/2+0.8,
+    minZ:z-d/2-0.8,maxZ:z+d/2+0.8,
+    maxY:h+9
+  });
   buildings.push({x,z,w,d});
 }
+
 function seeded(seed) {
   let s=seed>>>0;
   return () => { s=(s*1664525+1013904223)>>>0;return s/4294967296; };
@@ -231,63 +314,167 @@ function createLamp(x,z,index) {
 function buildCity() {
   setLoading(12,'BUDOWANIE ULIC VICE COAST...');
   const crosswalkMatrices=[];
-  plane(scene,0,-.08,0,520,520,mat(0x39464d,.98));
-  // Asphalt cross-grid and concrete sidewalks.
-  for(let line=-180;line<=180;line+=60){
-    plane(scene,0,.005,line,440,14,M.asphalt);
-    plane(scene,line,.006,0,14,440,M.asphalt);
-    plane(scene,0,.013,line+9,440,4.2,M.sidewalk);
-    plane(scene,0,.013,line-9,440,4.2,M.sidewalk);
-    plane(scene,line+9,.014,0,4.2,440,M.sidewalk);
-    plane(scene,line-9,.014,0,4.2,440,M.sidewalk);
-    for(let p=-180;p<=180;p+=60){
-      for(let k=0;k<6;k++){
+  const laneMatrices=[];
+  const centerLineMatrices=[];
+  plane(scene,0,-0.08,0,520,520,mat(0x667078,0.98));
+
+  // Wider avenues, pale sidewalks, raised curbs and proper lane markings.
+  for(let line=-180;line<=180;line+=60) {
+    plane(scene,0,0.005,line,440,14.5,M.asphalt);
+    plane(scene,line,0.006,0,14.5,440,M.asphalt);
+    plane(scene,0,0.012,line+9.7,440,5.0,M.sidewalk);
+    plane(scene,0,0.012,line-9.7,440,5.0,M.sidewalk);
+    plane(scene,line+9.7,0.013,0,5.0,440,M.sidewalk);
+    plane(scene,line-9.7,0.013,0,5.0,440,M.sidewalk);
+
+    box(scene,0,0.11,line-7.35,440,0.2,0.28,M.curb,false);
+    box(scene,0,0.11,line+7.35,440,0.2,0.28,M.curb,false);
+    box(scene,line-7.35,0.11,0,0.28,0.2,440,M.curb,false);
+    box(scene,line+7.35,0.11,0,0.28,0.2,440,M.curb,false);
+
+    // Double amber centre lines and broken white lane guides.
+    for(let p=-210;p<=210;p+=16) {
+      for(const side of [-1,1]) {
+        const a=new THREE.Object3D();
+        a.position.set(p,0.028,line+side*6.45);
+        a.updateMatrix();
+        laneMatrices.push(a.matrix.clone());
+        const b=new THREE.Object3D();
+        b.position.set(line+side*6.45,0.028,p);
+        b.rotation.y=Math.PI/2;
+        b.updateMatrix();
+        laneMatrices.push(b.matrix.clone());
+      }
+    }
+    for(const side of [-1,1]) {
+      const a=new THREE.Object3D();
+      a.position.set(0,0.03,line+side*0.16);
+      a.updateMatrix();
+      centerLineMatrices.push(a.matrix.clone());
+      const b=new THREE.Object3D();
+      b.position.set(line+side*0.16,0.03,0);
+      b.rotation.y=Math.PI/2;
+      b.updateMatrix();
+      centerLineMatrices.push(b.matrix.clone());
+    }
+
+    for(let p=-180;p<=180;p+=60) {
+      for(let k=0;k<6;k++) {
         const markA=new THREE.Object3D();
-        markA.position.set(line-4.1+k*1.65,.026,p+10.2);markA.updateMatrix();
+        markA.position.set(line-4.1+k*1.65,0.035,p+10.2);
+        markA.updateMatrix();
         crosswalkMatrices.push(markA.matrix.clone());
         const markB=new THREE.Object3D();
-        markB.position.set(p+10.2,.026,line-4.1+k*1.65);markB.rotation.y=Math.PI/2;markB.updateMatrix();
+        markB.position.set(p+10.2,0.035,line-4.1+k*1.65);
+        markB.rotation.y=Math.PI/2;
+        markB.updateMatrix();
         crosswalkMatrices.push(markB.matrix.clone());
       }
     }
   }
-  const stripeMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,.025,.22),M.roadLine,crosswalkMatrices.length);
+
+  const stripeMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.03,0.22),M.roadLine,crosswalkMatrices.length);
   crosswalkMatrices.forEach((matrix,i)=>stripeMesh.setMatrixAt(i,matrix));
-  stripeMesh.instanceMatrix.needsUpdate=true;scene.add(stripeMesh);
-  const rand=seeded(281228);let index=0;
-  for(let ix=-2;ix<=2;ix++)for(let iz=-2;iz<=2;iz++){
-    const x=ix*60+30,z=iz*60+30;
-    if((ix===0&&iz===0)||(ix===-1&&iz===-1))continue;
-    const w=27+rand()*9,d=27+rand()*9,h=20+Math.pow(rand(),.62)*74;
-    makeBuilding(x+(rand()-.5)*2,z+(rand()-.5)*2,w,d,h,index++,rand);
+  stripeMesh.instanceMatrix.needsUpdate=true;
+  scene.add(stripeMesh);
+
+  const laneMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(5.2,0.025,0.13),M.roadLine,laneMatrices.length);
+  laneMatrices.forEach((matrix,i)=>laneMesh.setMatrixAt(i,matrix));
+  laneMesh.instanceMatrix.needsUpdate=true;
+  scene.add(laneMesh);
+
+  const yellowMaterial=mat(0xf0c66f,0.8,0.04);
+  const yellowMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(440,0.03,0.12),yellowMaterial,centerLineMatrices.length);
+  centerLineMatrices.forEach((matrix,i)=>yellowMesh.setMatrixAt(i,matrix));
+  yellowMesh.instanceMatrix.needsUpdate=true;
+  scene.add(yellowMesh);
+
+  // Dense mixed-use blocks: two or three different buildings per city block.
+  const rand=seeded(281228);
+  let index=0;
+  for(let ix=-2;ix<=2;ix++) {
+    for(let iz=-2;iz<=2;iz++) {
+      if((ix===0&&iz===0)||(ix===-1&&iz===-1)) continue;
+      const cx=ix*60+30;
+      const cz=iz*60+30;
+      const downtown=Math.max(0,3-Math.abs(ix)-Math.abs(iz));
+      const lots=[
+        {dx:-9,dz:-9,w:16.5,d:16.5,tall:true},
+        {dx:10,dz:10,w:16.5,d:16.5,tall:false}
+      ];
+      if(index%4===0) lots.push({dx:-9,dz:10,w:14.5,d:15.5,tall:false});
+      for(const lot of lots) {
+        const height=lot.tall
+          ? 27+rand()*26+downtown*8
+          : 13+rand()*23+downtown*3;
+        const w=lot.w+rand()*1.5;
+        const d=lot.d+rand()*1.5;
+        makeBuilding(cx+lot.dx+(rand()-.5)*1.2,cz+lot.dz+(rand()-.5)*1.2,w,d,height,index++,rand);
+      }
+    }
   }
-  // Downtown pocket park.
-  const park=new THREE.Group();park.position.set(30,0,30);scene.add(park);
-  plane(park,0,.045,0,34,34,mat(0x245044,.98));
-  plane(park,0,.06,0,3.2,33,mat(0xc3b9a7,.96));
-  plane(park,0,.061,0,33,3.2,mat(0xc3b9a7,.96));
-  const basin=new THREE.Mesh(new THREE.CylinderGeometry(4.1,4.45,.58,24),mat(0x667c87,.35,.55));
-  basin.position.y=.32;park.add(basin);
-  const water=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.65,.1,28),new THREE.MeshStandardMaterial({color:0x168db3,emissive:0x064c79,emissiveIntensity:.8,metalness:.55,roughness:.16}));
-  water.position.y=.67;park.add(water);
-  const core=new THREE.Mesh(new THREE.CylinderGeometry(.65,.95,1.6,12),M.concrete);core.position.y=1.45;park.add(core);
-  for(let i=0;i<4;i++){
-    const a=i*Math.PI/2;createPalm(30+Math.cos(a)*13,30+Math.sin(a)*13,.84);
+
+  // A small urban square with a fountain, paths, seating and palms.
+  const park=new THREE.Group();
+  park.position.set(30,0,30);
+  scene.add(park);
+  plane(park,0,0.045,0,36,36,mat(0x356b58,0.98));
+  plane(park,0,0.06,0,3.2,34,mat(0xd0c3ac,0.96));
+  plane(park,0,0.061,0,34,3.2,mat(0xd0c3ac,0.96));
+
+  const basin=new THREE.Mesh(new THREE.CylinderGeometry(4.1,4.45,0.58,28),mat(0x71858c,0.35,0.55));
+  basin.position.y=0.32;
+  park.add(basin);
+  const water=new THREE.Mesh(
+    new THREE.CylinderGeometry(3.65,3.65,0.1,32),
+    new THREE.MeshStandardMaterial({color:0x26a9c2,emissive:0x075c73,emissiveIntensity:0.75,metalness:0.48,roughness:0.18})
+  );
+  water.position.y=0.67;
+  park.add(water);
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.95,1.6,14),M.concrete);
+  core.position.y=1.45;
+  park.add(core);
+
+  for(let i=0;i<4;i++) {
+    const a=i*Math.PI/2;
+    createPalm(30+Math.cos(a)*13,30+Math.sin(a)*13,0.84);
+    const bench=new THREE.Group();
+    bench.position.set(30+Math.cos(a)*8,0,30+Math.sin(a)*8);
+    bench.rotation.y=-a;
+    const wood=mat(0x986c4c,0.85,0.04);
+    box(bench,0,0.62,0,2.2,0.16,0.58,wood,false);
+    box(bench,0,1.15,-0.23,2.2,0.85,0.13,wood,false);
+    for(const side of [-1,1]) box(bench,side*0.78,0.3,0,0.13,0.62,0.48,M.dark,false);
+    park.add(bench);
   }
-  for(const [x,z,r] of [[-90,-89,.9],[90,-89,1],[-90,90,.95],[90,90,1],[-30,150,.9],[150,-30,.9],[ -150,30,.9]]){
+
+  // Palm-lined boulevards and landscaped corners.
+  for(let p=-150;p<=150;p+=60) {
+    createPalm(-69,p,0.9);
+    createPalm(69,p,0.9);
+    createPalm(p,-69,0.86);
+    createPalm(p,69,0.86);
+  }
+  for(const [x,z,r] of [[-90,-89,0.9],[90,-89,1],[-90,90,0.95],[90,90,1],[-30,150,0.9],[150,-30,0.9],[-150,30,0.9]]) {
     createPalm(x,z,r);
   }
+
   let lampIndex=0;
-  for(let line=-120;line<=120;line+=60)for(let p=-120;p<=120;p+=60){
-    createLamp(line+10,p+12,lampIndex++);
-    createLamp(p+12,line-10,lampIndex++);
+  for(let line=-120;line<=120;line+=60) {
+    for(let p=-120;p<=120;p+=60) {
+      createLamp(line+10,p+12,lampIndex++);
+      createLamp(p+12,line-10,lampIndex++);
+    }
   }
-  // Only a few real point lights; the rest of the lamps use emissive bulbs.
-  for(const [x,z] of [[-110,-48],[-50,12],[12,-110],[72,-48],[-48,72],[110,52],[12,132],[132,-130]]){
+
+  // Warm pools of light around the main streets instead of an unlit flat grid.
+  for(const [x,z] of [[-110,-48],[-50,12],[12,-110],[72,-48],[-48,72],[110,52],[12,132],[132,-130]]) {
     const light=new THREE.PointLight(0xffd0a0,mobile?12:24,mobile?25:38,1.8);
-    light.position.set(x,5.2,z);scene.add(light);
+    light.position.set(x,5.2,z);
+    scene.add(light);
   }
 }
+
 function createCar(color,index) {
   const root=new THREE.Group();
   const paint=mat(color,.34,.7);
