@@ -88,3 +88,6 @@ button{color:inherit}
 @media(max-width:800px){.menu-screen{padding:27px}.menu-copy{width:min(440px,78vw)}.menu-copy h1{font-size:clamp(75px,18vw,112px)}.menu-side{display:none}.menu-topline{left:27px;right:27px;top:20px;font-size:8px}.menu-bottom{font-size:6px;letter-spacing:1px;margin-top:26px}.menu-subtitle{font-size:8px;letter-spacing:2.5px}.menu-rule{margin:20px 0 10px}.menu-button{padding:13px 10px}.menu-button>span:nth-child(2){font-size:10px}.hud-brand{top:15px;left:15px;font-size:17px}.hud-top-right{top:13px;right:14px;gap:12px}.hud-top-right small{font-size:6px}.hud-clock b,.hud-money b{font-size:21px}.hud-bottom-left{left:12px;bottom:17px;width:47vw;padding:11px 12px}.objective-text{font-size:10px}.hud-bottom-right{right:10px;bottom:15px;width:112px;padding:5px}.map-caption{font-size:6px;letter-spacing:.7px}.mobile-controls{display:block}.interaction-prompt{bottom:29%;font-size:8px}.crosshair{opacity:.18}}
 @media(max-width:390px){.menu-copy{width:86vw}.menu-copy h1{font-size:76px}.hud-bottom-left{width:48vw}.hud-bottom-right{width:100px}}
 @media(hover:none) and (pointer:coarse){.crosshair{display:none}}
+
+#world-canvas{position:fixed;inset:0;z-index:0;touch-action:none}
+.mobile-controls.is-hidden{display:none}
