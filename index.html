@@ -1,63 +1,99 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b12"><title>NEON DISTRICT — Vice Coast</title>
-<style>
-:root{--cyan:#00eaff;--pink:#ff367f;--gold:#ffc66d}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{display:block}
-#menu{position:fixed;inset:0;z-index:5;background:linear-gradient(90deg,rgba(5,8,15,.96),rgba(5,8,15,.72) 42%,rgba(5,8,15,.12)),linear-gradient(0deg,rgba(3,5,10,.5),transparent 55%);display:flex;align-items:center;padding:8vw;transition:opacity .7s,visibility .7s}#menu.hidden{opacity:0;visibility:hidden;pointer-events:none}.logo{font-size:clamp(42px,8vw,100px);font-weight:1000;line-height:.83;letter-spacing:-5px;text-shadow:4px 5px 0 #09202d,0 0 30px #00dfff66}.logo span{color:var(--cyan)}.subtitle{font-size:11px;letter-spacing:7px;color:#b9c9d5;margin:18px 0 42px}.menuitems{display:grid;gap:12px;width:min(330px,75vw)}.menuitems button{background:linear-gradient(90deg,#0d2532dd,#0a101bcc);border:0;border-left:3px solid var(--cyan);color:white;text-align:left;padding:17px 20px;font-size:13px;font-weight:900;letter-spacing:3px;cursor:pointer;transition:.2s}.menuitems button:hover,.menuitems button:focus{background:#123d4c;transform:translateX(7px);outline:none}.menuitems button.primary{background:var(--cyan);color:#06121a;border-left-color:#fff}.menunote{font-size:10px;letter-spacing:2px;color:#7e99aa;margin-top:25px}#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}#hud.active{opacity:1}.brand{position:absolute;top:18px;left:20px;font-weight:1000;letter-spacing:4px;font-size:14px;text-shadow:0 0 18px var(--cyan)}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#8da9c5;margin-top:4px}.stats{position:absolute;right:18px;top:16px;text-align:right;font-size:10px;letter-spacing:1.5px;color:#b9c9dc}.stats b{font-size:21px;color:#fff}.mission{position:absolute;left:20px;bottom:22px;background:#08121ddd;border-left:3px solid var(--cyan);padding:12px 16px;min-width:220px;box-shadow:0 0 25px #00d9ff18}.mission strong{font-size:9px;letter-spacing:2px;color:var(--cyan)}.mission div{font-size:13px;margin-top:6px}.hint{position:absolute;right:20px;bottom:20px;color:#a8b8c9;font-size:10px;text-align:right;line-height:1.8}.cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #dffcff;border-radius:50%;opacity:.55}#touch{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}#touch.active{opacity:1}.pad{position:absolute;left:16px;bottom:78px;display:grid;grid-template-columns:repeat(3,48px);gap:5px;pointer-events:auto}.pad button,.actions button{border:1px solid #4d8495;background:#071b2bcc;color:white;border-radius:10px;height:43px;font-weight:900;font-size:16px;touch-action:none}.pad .blank{visibility:hidden}.actions{position:absolute;right:16px;bottom:78px;display:flex;gap:8px;pointer-events:auto}.actions button{width:55px;height:55px;border-radius:50%;font-size:10px;letter-spacing:1px}.notice{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:12px;letter-spacing:2px;color:#d9faff;text-shadow:0 0 14px var(--cyan);opacity:0;transition:opacity .3s}@media(min-width:800px){.pad,.actions{display:none}}@media(max-width:799px){.hint{display:none}#menu{padding:9vw}.subtitle{letter-spacing:4px;margin-bottom:28px}.menuitems{width:245px}.menuitems button{padding:14px 16px}}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="NEON DISTRICT — nocne miasto Vice Coast.">
+  <title>NEON DISTRICT — Vice Coast</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="./styles.css">
+</head>
 <body>
-<div id="menu"><div><div class="logo">NEON<br><span>DISTRICT</span></div><div class="subtitle">VICE COAST • OPEN WORLD</div><div class="menuitems"><button class="primary" id="start">▶ &nbsp; ROZPOCZNIJ GRĘ</button><button id="resume">↗ &nbsp; SWOBODNA JAZDA</button><button id="about">INFORMACJE</button></div><div class="menunote">SINGLE PLAYER　•　FREE ROAM　•　BUILD 0.2</div></div></div>
-<div id="hud"><div class="brand">NEON DISTRICT<small>VICE COAST • FREE ROAM</small></div><div class="stats"><b id="clock">21:34</b><br>HEALTH 100　 CASH $2,500</div><div class="mission"><strong>AKTUALNY CEL</strong><div id="missionText">Poznaj ulice Vice Coast.</div></div><div class="hint">WASD — RUCH<br>MYSZ — KAMERA<br>SHIFT — BIEG · SPACE — SKOK<br>ESC — MENU</div><div class="cross"></div><div class="notice" id="notice"></div></div>
-<div id="touch"><div class="pad"><span class="blank"></span><button data-key="w">▲</button><span class="blank"></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="shift">RUN</button><button data-key=" ">JUMP</button></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.FogExp2(0x101a2b,.0028);
-const camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,900);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9fc8ff,0x263044,2.0));const moon=new THREE.DirectionalLight(0xffd5bd,2.0);moon.position.set(-65,100,35);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const mat=(c,r=.75,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const asphalt=mat(0x171d28),concrete=mat(0x343b49),glass=mat(0x10283b,.2,.8),trim=mat(0x596a7b,.45,.5);
-function box(parent,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),asphalt);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const glow=(c)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.1,roughness:.3});
-const cyan=glow(0x00dfff),pink=glow(0xff287f),warm=glow(0xffb95c);
-function building(x,z,w,d,h,idx){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const palette=[0x202c40,0x293449,0x182b3d,0x303342,0x26313b];box(g,0,h/2,0,w,h,d,mat(palette[idx%5],.55,.35));box(g,0,h+.25,0,w+1,.5,d+1,mat(0x111c2a,.4,.5));const front=d/2+.035;for(let y=4;y<h-2;y+=4.5){box(g,0,y,front,w*.78,.12,.08,idx%2?pink:cyan,false);for(let xx=-w*.38;xx<w*.4;xx+=3.1){box(g,xx,y+1.1,front+.03,1.2,1.7,.08,mat(idx%3?0x34546b:0x70505e,.25,.65),false)}}for(let xx=-w/2+1;xx<w/2;xx+=2.5)box(g,xx,h+.52,0,.13,.2,d*.8,trim,false);return g}
-for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){if(Math.abs(i)<2&&Math.abs(j)<2)continue;const x=i*43,z=j*43,w=23+((i*7+j*3+100)%12),d=23+((i*3+j*9+100)%10),h=20+((i*13-j*5+500)%82);building(x,z,w,d,h,Math.abs(i*3+j*5))}
-const sidewalk=mat(0x303744);for(let k=-7;k<=7;k++){box(scene,k*43,.12,0,10,.24,800,sidewalk,false);box(scene,0,.12,k*43,800,.24,10,sidewalk,false)}
-const lane=new THREE.MeshBasicMaterial({color:0xb4c5d3});for(let k=-38;k<38;k++){box(scene,k*10,.025,0,.13,.02,3,lane,false);box(scene,0,.025,k*10,3,.02,.13,lane,false)}
-// central waterfront landmark and lit street furniture
-const tower=new THREE.Group();tower.position.set(0,0,0);scene.add(tower);box(tower,0,18,0,13,36,13,mat(0x132b40,.2,.7));box(tower,0,37,0,9,2,9,cyan);box(tower,0,27,6.6,9,1.8,.18,pink);box(tower,0,12,6.6,10,1,.18,cyan);
-for(let a=0;a<12;a++){let ang=a*Math.PI/6;const lamp=new THREE.Group();lamp.position.set(Math.cos(ang)*17,0,Math.sin(ang)*17);tower.add(lamp);box(lamp,0,2,0,.22,4,.22,trim);box(lamp,0,4,0,1.5,.15,1.5,warm,false)}
-// Detailed stylized player with articulated limbs
-const player=new THREE.Group();scene.add(player);player.position.set(4,0,12);
-const skin=mat(0xc98d70),shirt=mat(0x182b46,.5,.3),pants=mat(0x20232d,.8,.1),shoe=mat(0x080c13,.5,.2),hair=mat(0x17151b);
-const torso=new THREE.Group();torso.position.y=1.28;player.add(torso);box(torso,0,.05,0,.78,.86,.42,shirt);box(torso,0,.46,0,.82,.16,.44,mat(0x00a9c5,.4,.45));box(torso,-.22,.05,.22,.12,.5,.035,trim,false);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.29,20,16),skin);head.position.set(0,1.02,0);torso.add(head);const haircap=new THREE.Mesh(new THREE.SphereGeometry(.295,20,12,0,Math.PI*2,0,Math.PI*.52),hair);haircap.position.set(0,1.08,-.015);torso.add(haircap);
-const limb=(x,y,len,width,material)=>{const pivot=new THREE.Group();pivot.position.set(x,y,0);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(width,len-width*2,5,10),material);mesh.position.y=-len/2;pivot.add(mesh);player.add(pivot);return pivot};
-const armL=limb(-.51,1.62,.68,.13,shirt),armR=limb(.51,1.62,.68,.13,shirt),legL=limb(-.22,.88,.82,.16,pants),legR=limb(.22,.88,.82,.16,pants);
-for(const [x,p] of [[-.22,legL],[.22,legR]]){const foot=box(p,0,-.76,.12,.3,.16,.52,shoe);foot.position.z=.13}
-const hands=[armL,armR];for(const a of hands){const h=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),skin);h.position.y=-.66;a.add(h)}
-// city lights and trees
-for(let n=0;n<65;n++){const x=((n*71)%570)-285,z=((n*113)%570)-285;if(Math.abs(x)<25||Math.abs(z)<25)continue;const trunk=box(scene,x,1.2,z,.35,2.4,.35,mat(0x49382d));const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.7,10,8),mat(0x164c49));leaves.position.set(x,3,z);scene.add(leaves)}
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key==='Escape'&&started)showMenu()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-let yaw=0,pitch=-.12,velY=0,onGround=true,started=false,elapsed=0,walkPhase=0,dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('click',()=>{if(started&&innerWidth>799)renderer.domElement.requestPointerLock()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0015,-.35,.35)}});
-renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});
-renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=THREE.MathUtils.clamp(pitch-(t.clientY-lastY)*.003,-.35,.35);lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);
-function showMenu(){started=false;document.exitPointerLock?.();document.getElementById('menu').classList.remove('hidden');document.getElementById('hud').classList.remove('active');document.getElementById('touch').classList.remove('active')}
-function startGame(){started=true;document.getElementById('menu').classList.add('hidden');document.getElementById('hud').classList.add('active');document.getElementById('touch').classList.add('active');if(innerWidth>799)renderer.domElement.requestPointerLock?.()}
-document.getElementById('start').onclick=startGame;document.getElementById('resume').onclick=startGame;document.getElementById('about').onclick=()=>{document.getElementById('missionText').textContent='Wersja demonstracyjna — eksploruj miasto i testuj sterowanie.';alert('NEON DISTRICT — niezależny prototyp open-world. W trakcie rozwoju.')};
-const clockEl=document.getElementById('clock');const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(.04,clock.getDelta());elapsed+=dt;
-if(started){const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.a||keys.arrowleft)move.sub(right);if(keys.d||keys.arrowright)move.add(right);const moving=move.lengthSq()>0;const running=!!keys.shift;if(moving){move.normalize().multiplyScalar((running?15:8)*dt);player.position.add(move);player.rotation.y=Math.atan2(-move.x,-move.z);walkPhase+=dt*(running?13:9)}else walkPhase+=dt*2;
-const swing=moving?Math.sin(walkPhase)*.72:Math.sin(walkPhase)*.025;armL.rotation.x=swing;armR.rotation.x=-swing;legL.rotation.x=-swing;legR.rotation.x=swing;torso.rotation.z=moving?Math.sin(walkPhase)*.025:0;torso.position.y=1.28+(moving?Math.abs(Math.sin(walkPhase*2))*.035:0);
-if(keys[' ']&&onGround){velY=8.5;onGround=false}velY-=21*dt;player.position.y+=velY*dt;if(player.position.y<0){player.position.y=0;velY=0;onGround=true}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-320,320);player.position.z=THREE.MathUtils.clamp(player.position.z,-320,320);
-const target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);const offset=new THREE.Vector3(Math.sin(yaw)*7.5,3.0+pitch*3,Math.cos(yaw)*7.5);const desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.0008,dt));camera.lookAt(target);clockEl.textContent='21:'+String(34+Math.floor(elapsed/12)%26).padStart(2,'0')}
-renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+  <div id="game-root">
+    <div id="loading" class="loading-screen">
+      <div class="loading-brand">NEON<span>.</span></div>
+      <div class="loading-track"><i id="loading-bar"></i></div>
+      <div id="loading-label">BUDZENIE MIASTA...</div>
+    </div>
+
+    <main id="main-menu" class="screen menu-screen">
+      <div class="menu-vignette"></div>
+      <div class="menu-topline"><span>VICE COAST</span><span class="live-dot">SYSTEM ONLINE</span></div>
+      <section class="menu-copy">
+        <div class="eyebrow"><span></span> MIASTO, KTÓRE NIGDY NIE ŚPI</div>
+        <h1>NEON<br><em>DISTRICT</em></h1>
+        <div class="menu-subtitle">A CITY WITHOUT A SLEEP BUTTON</div>
+        <div class="menu-rule"></div>
+        <nav class="menu-actions">
+          <button id="new-game" class="menu-button selected"><span class="button-index">01</span><span>NOWA GRA</span><b>↗</b></button>
+          <button id="continue-game" class="menu-button"><span class="button-index">02</span><span>KONTYNUUJ</span><b>↗</b></button>
+          <button id="open-settings" class="menu-button"><span class="button-index">03</span><span>USTAWIENIA</span><b>↗</b></button>
+        </nav>
+        <div class="menu-bottom"><span>FREE ROAM EXPERIENCE</span><span>BUILD 1.0 • VICE COAST</span></div>
+      </section>
+      <aside class="menu-side">
+        <div class="side-line"></div>
+        <div class="side-number">001<span> / 005</span></div>
+        <div class="side-title">THE CITY<br>IS YOURS.</div>
+        <p>Ulice. Światła. Ruch.<br>Twoja historia zaczyna się<br>po drugiej stronie ekranu.</p>
+        <div class="side-coordinates">25°46' N&nbsp; 80°11' W</div>
+      </aside>
+      <div id="settings-panel" class="settings-panel">
+        <button id="close-settings" class="panel-close" aria-label="Zamknij">×</button>
+        <div class="eyebrow">USTAWIENIA GRY</div>
+        <h2>JAK GRAMY?</h2>
+        <label for="quality-select">JAKOŚĆ GRAFIKI</label>
+        <select id="quality-select"><option value="high">WYSOKA</option><option value="balanced" selected>ZBALANSOWANA</option><option value="performance">WYDAJNOŚĆ</option></select>
+        <label class="setting-check"><input id="shadows-toggle" type="checkbox" checked> Cienie</label>
+        <label class="setting-check"><input id="traffic-toggle" type="checkbox" checked> Ruch uliczny</label>
+      </div>
+    </main>
+
+    <section id="pause-screen" class="screen pause-screen is-hidden">
+      <div class="pause-card">
+        <div class="eyebrow">VICE COAST / PAUZA</div>
+        <h2>CHWILA<br><em>ODDECHU.</em></h2>
+        <button id="resume-game" class="pause-button primary">WRÓĆ DO GRY <span>↗</span></button>
+        <button id="back-to-title" class="pause-button">MENU GŁÓWNE</button>
+        <div class="pause-foot">POSTĘP ZAPISUJE SIĘ AUTOMATYCZNIE</div>
+      </div>
+    </section>
+
+    <div id="hud" class="hud is-hidden">
+      <div class="hud-brand">ND<span> / </span>VICE COAST<small>OPEN WORLD • FREE ROAM</small></div>
+      <div class="hud-top-right">
+        <div class="hud-clock"><small>LOCAL TIME</small><b id="game-clock">21:34</b></div>
+        <div class="hud-money"><small>PORTFEL</small><b id="money-value">$2,500</b></div>
+      </div>
+      <div class="hud-bottom-left">
+        <div class="health-row"><span>ENERGIA</span><b id="energy-value">100</b></div>
+        <div class="health-bar"><i id="energy-fill"></i></div>
+        <div class="objective-label">AKTUALNY CEL</div>
+        <div id="objective-text" class="objective-text">Odkryj nocne ulice Vice Coast.</div>
+      </div>
+      <div class="hud-bottom-right">
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div class="map-caption"><span class="map-dot"></span> VICE COAST <span id="map-district">DOWNTOWN</span></div>
+      </div>
+      <div id="interaction-prompt" class="interaction-prompt">[ E ]  ODBIERZ PRZESYŁKĘ</div>
+      <div id="toast" class="toast"></div>
+      <div class="crosshair"><i></i><i></i></div>
+    </div>
+
+    <div id="mobile-controls" class="mobile-controls is-hidden">
+      <div class="mobile-pad">
+        <span></span><button data-key="w" aria-label="Do przodu">▲</button><span></span>
+        <button data-key="a" aria-label="W lewo">◀</button><button data-key="s" aria-label="Do tyłu">▼</button><button data-key="d" aria-label="W prawo">▶</button>
+      </div>
+      <div class="mobile-actions">
+        <button data-key="shift" class="action-run">BIEG</button>
+        <button data-key=" " class="action-jump">SKOK</button>
+        <button id="mobile-interact" class="action-use">UŻYJ</button>
+      </div>
+      <div class="mobile-camera-hint">PRZESUŃ EKRAN, ABY ROZGLĄDAĆ SIĘ</div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
