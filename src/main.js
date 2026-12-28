@@ -678,7 +678,9 @@ function returnToTitle() {
   showHUD(false);
 }
 $('new-game').addEventListener('click', () => {
-  money = 2500; deliveries = 0; elapsed = 0;
+  money = 2500; deliveries = 0; elapsed = 0; gameClockUpdate = 0; mapUpdate = 0;
+  yaw = 0; pitch = -0.08; verticalVelocity = 0; onGround = true;
+  player.rotation.y = 0;
   try { localStorage.removeItem('neon-district-save'); } catch (error) { /* storage may be disabled */ }
   player.position.set(0, 0, 0);
   parcels.forEach(p => { p.collected = false; p.group.visible = true; });
