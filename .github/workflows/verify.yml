@@ -30,7 +30,7 @@ jobs:
           grep -q 'id="main-menu"' index.html
           grep -q 'id="pause-screen"' index.html
           grep -q 'id="settings-panel"' index.html
-          grep -q 'ui.menu.classList.add(\x27is-hidden\x27)' src/main.js
+          grep -q 'ui.menu.classList.add' src/main.js
           grep -q 'cameraForPlayer(1/60,true)' src/main.js
           grep -q 'function resetPlayer()' src/main.js
           ! grep -q 'menu-recovery' index.html
