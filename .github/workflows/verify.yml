@@ -20,10 +20,17 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check src/main.js
-      - name: Check game entry points
+      - name: Check single menu and required screens
         run: |
           test -s index.html
           test -s styles.css
           test -s src/main.js
-          grep -q 'styles.css' index.html
-          grep -q './src/main.js' index.html
+          grep -q 'id="new-game"' index.html
+          grep -q 'id="continue-game"' index.html
+          grep -q 'id="main-menu"' index.html
+          grep -q 'id="pause-screen"' index.html
+          grep -q 'id="settings-panel"' index.html
+          grep -q 'ui.menu.classList.add(\x27is-hidden\x27)' src/main.js
+          grep -q 'cameraForPlayer(1/60,true)' src/main.js
+          grep -q 'function resetPlayer()' src/main.js
+          ! grep -q 'menu-recovery' index.html
