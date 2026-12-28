@@ -91,3 +91,37 @@ button{color:inherit}
 
 #world-canvas{position:fixed;inset:0;z-index:0;touch-action:none}
 .mobile-controls.is-hidden{display:none}
+
+/* Cinematic Vice Coast title screen */
+.menu-screen{display:block;padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(4,8,14,.91) 0%,rgba(4,8,14,.75) 31%,rgba(4,8,14,.08) 72%,rgba(4,8,14,.25) 100%),linear-gradient(0deg,rgba(3,7,12,.78),transparent 25%,rgba(3,7,12,.16) 100%)}
+.menu-atmosphere{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 68% 50%,transparent 10%,rgba(2,6,12,.2) 58%,rgba(2,6,12,.55) 100%);animation:menuBreath 8s ease-in-out infinite alternate}
+@keyframes menuBreath{from{opacity:.72}to{opacity:1}}
+.gta-menu-top{position:absolute;z-index:2;top:0;left:0;right:0;height:88px;padding:22px 4.5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5e5f01b;background:linear-gradient(180deg,#03070bc9,transparent)}
+.menu-logo{font-family:'Barlow Condensed',Impact,sans-serif;font-size:28px;line-height:.8;font-weight:900;letter-spacing:1px;text-shadow:0 2px 15px #000}.menu-logo span{color:#fff}.menu-logo small{display:block;margin-top:8px;font-family:'DM Sans';font-size:7px;letter-spacing:3px;color:#b9c9d4}
+.menu-status{font-size:8px;font-weight:800;letter-spacing:2px;color:#d2e0e8}.menu-status i{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:#a6e8c1;box-shadow:0 0 12px #a6e8c1}
+.gta-menu-left{position:absolute;z-index:2;left:5vw;top:50%;width:min(430px,42vw);transform:translateY(-46%);padding-top:20px}
+.menu-kicker{font-size:9px;font-weight:900;letter-spacing:3px;color:#e3c9a0}
+.gta-menu-left h1{margin:18px 0 14px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(72px,8.5vw,124px);font-weight:900;line-height:.78;letter-spacing:-.04em;text-shadow:0 8px 35px #000c}
+.gta-menu-left h1 em{font-style:normal;color:#e7cda5;text-shadow:0 2px 20px #d4a87540}
+.menu-intro{margin:20px 0 27px;color:#d0d5d9;font-size:12px;line-height:1.75;text-shadow:0 2px 8px #000}
+.gta-menu-list{display:grid;gap:3px;width:min(350px,100%)}
+.gta-menu-item{position:relative;display:grid;grid-template-columns:16px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:11px 14px;background:linear-gradient(90deg,#0b1119b8,#0b111940);border:0;border-left:2px solid #ffffff20;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.gta-menu-item .menu-caret{grid-row:1/3;font-size:10px;color:transparent}
+.gta-menu-item>span:nth-child(2){font-size:11px;font-weight:900;letter-spacing:2px;color:#e8edf0}
+.gta-menu-item small{margin-top:4px;font-size:7px;letter-spacing:1.7px;color:#8e9da8}
+.gta-menu-item:hover,.gta-menu-item.active{background:linear-gradient(90deg,#e6c79aeb,#b98e61a8);border-left-color:#fff;transform:translateX(7px)}
+.gta-menu-item:hover .menu-caret,.gta-menu-item.active .menu-caret{color:#15110d}
+.gta-menu-item:hover>span:nth-child(2),.gta-menu-item.active>span:nth-child(2){color:#15110d}
+.gta-menu-item:hover small,.gta-menu-item.active small{color:#30251a}
+.gta-menu-feature{position:absolute;z-index:1;right:5vw;top:50%;width:min(330px,27vw);transform:translateY(-39%);color:#e8edf0;text-shadow:0 2px 10px #000}
+.feature-photo-frame{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;border:1px solid #e7d2b24d;box-shadow:0 22px 70px #0009;background:linear-gradient(160deg,#b6a58b,#304b58 48%,#101b25)}
+.feature-photo{position:absolute;inset:0;background:linear-gradient(0deg,#071019c9,transparent 58%),radial-gradient(ellipse at 65% 32%,#eac58c 0 4%,transparent 33%),linear-gradient(120deg,transparent 40%,#132c37 41% 55%,transparent 56%),linear-gradient(160deg,#c7a77b 0%,#617c7d 42%,#163447 43%,#07111d 100%);filter:saturate(.85)}
+.feature-photo:after{content:'';position:absolute;left:12%;right:12%;bottom:0;height:55%;background:repeating-linear-gradient(90deg,transparent 0 22px,#111c28 23px 42px,transparent 43px 58px);opacity:.5;transform:perspective(120px) rotateX(-8deg)}
+.feature-photo-tag{position:absolute;z-index:1;left:15px;bottom:15px;font-size:8px;font-weight:900;letter-spacing:2px;color:#f5e4cb}
+.feature-caption{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:'Barlow Condensed';font-size:20px;font-weight:800;letter-spacing:1px}
+.feature-caption span{font-family:'DM Sans';font-size:7px;letter-spacing:1px;color:#d8c6a9}
+.feature-description{margin-top:5px;font-size:9px;line-height:1.6;color:#c0cbd2}
+.gta-menu-footer{position:absolute;z-index:2;left:4.5vw;right:4.5vw;bottom:20px;display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #d5e5f02a;color:#aab8c1;font-size:7px;font-weight:800;letter-spacing:2px}
+.gta-menu-footer span:first-child{color:#e8d2b2}
+@media(max-width:800px){.gta-menu-top{height:65px;padding:15px 22px}.menu-logo{font-size:22px}.gta-menu-left{left:24px;top:48%;width:min(390px,78vw)}.gta-menu-left h1{font-size:clamp(66px,15vw,96px)}.menu-intro{font-size:10px;margin:14px 0 20px}.gta-menu-item{padding:10px 12px}.gta-menu-feature{right:18px;top:auto;bottom:60px;width:104px;transform:none}.feature-caption{display:block;font-size:13px;margin-top:5px}.feature-caption span,.feature-description{display:none}.feature-photo-frame{aspect-ratio:3/4}.feature-photo-tag{font-size:5px;left:6px;bottom:7px}.gta-menu-footer{left:22px;right:22px;bottom:12px;font-size:5px;letter-spacing:1px}.gta-menu-footer span:nth-child(2){display:none}}
+@media(max-width:390px){.gta-menu-feature{width:82px;right:13px}.gta-menu-left{width:82vw}.gta-menu-left h1{font-size:65px}}
