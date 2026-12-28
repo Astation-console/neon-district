@@ -225,11 +225,12 @@ function createLamp(x,z,index) {
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6.1,7),M.dark);pole.position.y=3.05;g.add(pole);
   box(g,.45,5.92,0,.95,.12,.13,M.dark,false);
   box(g,.84,5.8,0,.55,.18,.42,index%3===0?M.cyan:M.amber,false);
-  const lamp=new THREE.PointLight(index%3===0?0x7de4ee:0xffc88e, mobile?7:13, mobile?13:19, 2);
-  lamp.position.set(.84,5.6,0);g.add(lamp);
+  const lampGlow=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),index%3===0?M.cyan:M.amber);
+  lampGlow.position.set(.84,5.6,0);g.add(lampGlow);
 }
 function buildCity() {
   setLoading(12,'BUDOWANIE ULIC VICE COAST...');
+  const crosswalkMatrices=[];
   plane(scene,0,-.08,0,520,520,mat(0x39464d,.98));
   // Asphalt cross-grid and concrete sidewalks.
   for(let line=-180;line<=180;line+=60){
@@ -241,11 +242,18 @@ function buildCity() {
     plane(scene,line-9,.014,0,4.2,440,M.sidewalk);
     for(let p=-180;p<=180;p+=60){
       for(let k=0;k<6;k++){
-        box(scene,line-4.1+k*1.65,.026,p+10.2,.9,.025,.22,M.roadLine,false);
-        box(scene,p+10.2,.026,line-4.1+k*1.65,.22,.025,.9,M.roadLine,false);
+        const markA=new THREE.Object3D();
+        markA.position.set(line-4.1+k*1.65,.026,p+10.2);markA.updateMatrix();
+        crosswalkMatrices.push(markA.matrix.clone());
+        const markB=new THREE.Object3D();
+        markB.position.set(p+10.2,.026,line-4.1+k*1.65);markB.rotation.y=Math.PI/2;markB.updateMatrix();
+        crosswalkMatrices.push(markB.matrix.clone());
       }
     }
   }
+  const stripeMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,.025,.22),M.roadLine,crosswalkMatrices.length);
+  crosswalkMatrices.forEach((matrix,i)=>stripeMesh.setMatrixAt(i,matrix));
+  stripeMesh.instanceMatrix.needsUpdate=true;scene.add(stripeMesh);
   const rand=seeded(281228);let index=0;
   for(let ix=-2;ix<=2;ix++)for(let iz=-2;iz<=2;iz++){
     const x=ix*60+30,z=iz*60+30;
@@ -273,6 +281,11 @@ function buildCity() {
   for(let line=-120;line<=120;line+=60)for(let p=-120;p<=120;p+=60){
     createLamp(line+10,p+12,lampIndex++);
     createLamp(p+12,line-10,lampIndex++);
+  }
+  // Only a few real point lights; the rest of the lamps use emissive bulbs.
+  for(const [x,z] of [[-110,-48],[-50,12],[12,-110],[72,-48],[-48,72],[110,52],[12,132],[132,-130]]){
+    const light=new THREE.PointLight(0xffd0a0,mobile?12:24,mobile?25:38,1.8);
+    light.position.set(x,5.2,z);scene.add(light);
   }
 }
 function createCar(color,index) {
@@ -598,14 +611,16 @@ function showHUD(show) {
   ui.mobile.classList.toggle('is-hidden',!show||!mobile);
 }
 function startGame(continuing=false) {
-  if(continuing)loadGame();
-  else{
-    state.money=2500;state.deliveries=0;state.time=0;state.energy=100;
+  resetPlayer();
+  if(continuing){
+    if(!loadGame())notify('BRAK ZAPISU — ZACZYNASZ NOWĄ GRĘ');
+  }else{
+    state.money=2500;state.deliveries=0;state.time=0;state.energy=100;state.mapTick=0;
     parcels.forEach(p=>{p.collected=false;p.group.visible=true;});
     try{localStorage.removeItem('neon-district-save');}catch(e){}
     updateObjective();ui.money.textContent=formatMoney(state.money);
   }
-  resetPlayer();releaseKeys();
+  releaseKeys();
   state.screen='playing';
   ui.menu.classList.add('is-hidden');
   ui.settings.classList.add('is-hidden');
