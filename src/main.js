@@ -930,6 +930,8 @@ function startGame(continueExisting = false) {
   if (continueExisting) loadGame();
   state = 'playing';
   ui.menu.classList.add('is-hidden');
+  const recoveryMenu = document.getElementById('menu-recovery');
+  if (recoveryMenu) recoveryMenu.style.display = 'none';
   ui.pause.classList.add('is-hidden');
   ui.settings.classList.remove('open');
   showHUD(true);
