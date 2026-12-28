@@ -36,10 +36,10 @@ function formatMoney(value) {
 
 // Renderer and world
 const scene = new THREE.Scene();
-const nightColor = new THREE.Color(0x07111f);
-const dayColor = new THREE.Color(0x86a8be);
+const nightColor = new THREE.Color(0x102234);
+const dayColor = new THREE.Color(0x9ab8c8);
 scene.background = nightColor.clone();
-scene.fog = new THREE.Fog(0x07111f, 85, 390);
+scene.fog = new THREE.Fog(0x102234, 95, 420);
 
 const camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.1, 850);
 camera.position.set(50, 31, 70);
@@ -48,7 +48,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.25;
 renderer.shadowMap.enabled = settings.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.id = 'world-canvas';
@@ -56,7 +56,7 @@ renderer.domElement.setAttribute('aria-label', 'Świat gry NEON DISTRICT');
 document.body.appendChild(renderer.domElement);
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
-const hemi = new THREE.HemisphereLight(0xb9d8ee, 0x263344, 1.35);
+const hemi = new THREE.HemisphereLight(0xc5e2f5, 0x394756, 1.55);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd5bd, 0.78);
 sun.position.set(-90, 130, 75);
@@ -76,12 +76,12 @@ function material(color, roughness = 0.7, metalness = 0.15, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 }
 const mats = {
-  asphalt: material(0x222d3a, 0.92),
-  sidewalk: material(0x56616d, 0.86),
-  curb: material(0x78818a, 0.8),
-  concrete: material(0x697783, 0.84),
+  asphalt: material(0x303d49, 0.92),
+  sidewalk: material(0x667480, 0.86),
+  curb: material(0x8c989f, 0.8),
+  concrete: material(0x75828c, 0.84),
   darkMetal: material(0x111a26, 0.4, 0.72),
-  glass: material(0x142d42, 0.19, 0.76),
+  glass: material(0x214054, 0.22, 0.68),
   leaf: material(0x16463f, 0.94),
   trunk: material(0x49382f, 0.95),
   roadLine: new THREE.MeshBasicMaterial({ color: 0xc3d1d7 }),
@@ -147,7 +147,7 @@ setLoading(18, 'BUDOWANIE DZIELNIC...');
 const windowGeometry = new THREE.BoxGeometry(1.0, 1.32, 0.075);
 const coolWindowMaterial = new THREE.MeshStandardMaterial({ color: 0x86d9ec, emissive: 0x2d99c4, emissiveIntensity: 1.08, roughness: 0.24, metalness: 0.28 });
 const warmWindowMaterial = new THREE.MeshStandardMaterial({ color: 0xffd6a0, emissive: 0xffa84d, emissiveIntensity: 0.96, roughness: 0.28, metalness: 0.12 });
-const facadeColors = [0x202c3b, 0x293543, 0x1b2c3b, 0x303442, 0x253745, 0x343b45];
+const facadeColors = [0x334556, 0x40515f, 0x2d4354, 0x414955, 0x344b5a, 0x454b55];
 const signNames = ['NOVA HOTEL', '24 / 7 MARKET', 'VICE MOTORS', 'NEON CLUB', 'OCEAN VIEW', 'PALM PLAZA'];
 
 function createSign(text, color, width) {
@@ -172,12 +172,36 @@ function createBuilding(x, z, w, d, h, index, random) {
   scene.add(group);
   const baseMat = material(facadeColors[index % facadeColors.length], 0.57, 0.42);
   addBox(group, 0, h / 2, 0, w, h, d, baseMat);
-  addBox(group, 0, h + 0.18, 0, w + 0.55, 0.36, d + 0.55, mats.darkMetal, false);
-  addBox(group, 0, 0.55, d / 2 + 0.04, w * 0.48, 1.1, 0.13, mats.glass);
-  addBox(group, 0, 1.1, d / 2 + 0.13, w * 0.5, 0.12, 0.12, mats.cyanGlow, false, false);
-
+  addBox(group, 0, h + 0.18, 0, w + 0.75, 0.42, d + 0.75, mats.darkMetal, false);
   const floors = Math.max(2, Math.floor((h - 4) / 4.1));
   const cols = Math.max(3, Math.floor(w / 3.2));
+
+  // Strong corner piers, horizontal floor reveals and a visible lobby level.
+  for (const side of [-1, 1]) {
+    addBox(group, side * (w / 2 - 0.28), h / 2, d / 2 + 0.105, 0.32, h, 0.18, mats.darkMetal, false, false);
+    addBox(group, side * (w / 2 - 0.28), h / 2, -d / 2 - 0.105, 0.32, h, 0.18, mats.darkMetal, false, false);
+  }
+  const revealCount = Math.min(7, Math.floor(h / 13));
+  for (let band = 1; band <= revealCount; band++) {
+    const y = 2.4 + band * (h / (revealCount + 1));
+    addBox(group, 0, y, d / 2 + 0.09, w + 0.18, 0.11, 0.16, mats.darkMetal, false, false);
+    addBox(group, 0, y, -d / 2 - 0.09, w + 0.18, 0.11, 0.16, mats.darkMetal, false, false);
+  }
+  addBox(group, 0, 0.55, d / 2 + 0.04, w * 0.58, 1.1, 0.13, mats.glass);
+  addBox(group, 0, 1.1, d / 2 + 0.13, w * 0.6, 0.12, 0.12, mats.cyanGlow, false, false);
+  addBox(group, -w * 0.27, 1.05, d / 2 + 0.145, 0.12, 1.8, 0.08, mats.warmGlow, false, false);
+  addBox(group, 0, 1.92, d / 2 + 0.15, w * 0.64, 0.12, 0.1, mats.darkMetal, false, false);
+  // Selected towers get shallow balconies, giving the skyline less repetition.
+  if (index % 3 === 1) {
+    for (let floor = 1; floor < Math.min(floors, 7); floor += 2) {
+      const balconyY = 2.2 + floor * 4.05;
+      addBox(group, 0, balconyY, d / 2 + 0.46, w * 0.46, 0.13, 0.88, mats.darkMetal, false, false);
+      addBox(group, 0, balconyY + 0.48, d / 2 + 0.88, w * 0.46, 0.07, 0.07, mats.curb, false, false);
+      for (const side of [-1, 1]) {
+        addBox(group, side * (w * 0.23), balconyY + 0.24, d / 2 + 0.63, 0.07, 0.48, 0.48, mats.darkMetal, false, false);
+      }
+    }
+  }
   const windowRecords = [];
   for (let floor = 0; floor < floors; floor++) {
     const y = 3.2 + floor * 4.05;
@@ -281,7 +305,7 @@ const streetLightPositions = [
   [-48, 72], [112, 52], [10, 132], [132, -130]
 ];
 for (const [x, z] of streetLightPositions) {
-  const light = new THREE.PointLight(0xffc98f, 13, 29, 2);
+  const light = new THREE.PointLight(0xffd1a0, 28, 38, 1.8);
   light.position.set(x, 5.2, z);
   light.castShadow = false;
   scene.add(light);
@@ -878,10 +902,10 @@ function updateTime(dt) {
   const daylight = clamp((Math.sin(((totalMinutes / 60) - 6) / 12 * Math.PI) + 0.12) / 0.8, 0, 1);
   scene.background.copy(nightColor).lerp(dayColor, daylight * 0.78);
   scene.fog.color.copy(scene.background);
-  sun.intensity = 0.2 + daylight * 1.25;
-  hemi.intensity = 0.82 + daylight * 0.82;
-  moonFill.intensity = 0.32 + (1 - daylight) * 0.72;
-  renderer.toneMappingExposure = 1.08 + daylight * 0.18;
+  sun.intensity = 0.24 + daylight * 1.18;
+  hemi.intensity = 1.18 + daylight * 0.72;
+  moonFill.intensity = 0.48 + (1 - daylight) * 0.92;
+  renderer.toneMappingExposure = 1.2 + daylight * 0.16;
 }
 
 // Interface and state
